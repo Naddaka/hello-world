@@ -943,3 +943,6 @@ svg.drawing.selected { outline: 2px dashed var(--accent); outline-offset: 4px; b
 .pin-more:hover { background: var(--hover); color: var(--ink); }
 .pin-toggle { flex: 0 0 auto; width: 30px; height: 30px; color: var(--muted); }
 .pin-toggle.on { color: var(--accent); background: var(--accent-soft); }
+.pin-chip.dragging { opacity: 0.45; cursor: grabbing; }
+.pin-chip.drop-before { box-shadow: inset 2px 0 0 var(--accent); }
+.pin-chip.drop-after { box-shadow: inset -2px 0 0 var(--accent); }

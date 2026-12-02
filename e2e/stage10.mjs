@@ -51,12 +51,23 @@ const failed = await runSuite('board shortcuts', 4346, async ({ page, check }) =
   await page.waitForSelector('.pin-chip');
   check('pinned boards survive a restart', (await chips()).join('|') === 'Ролик А|Ролик Б');
 
-  // Reorder by dragging.
-  await page.locator('.pin-chip', { hasText: 'Ролик Б' }).dragTo(page.locator('.pin-chip', { hasText: 'Ролик А' }));
+  // Reorder by dragging with the pointer (as the desktop app does: no native drag events).
+  const dragChip = async (from, to, after) => {
+    const f = await page.locator('.pin-chip', { hasText: from }).boundingBox();
+    const t = await page.locator('.pin-chip', { hasText: to }).boundingBox();
+    await page.mouse.move(f.x + f.width / 2, f.y + f.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(f.x + f.width / 2 + 12, f.y + f.height / 2, { steps: 2 });
+    await page.mouse.move(after ? t.x + t.width - 4 : t.x + 4, t.y + t.height / 2, { steps: 12 });
+    await page.mouse.up();
+  };
+  await dragChip('Ролик Б', 'Ролик А', false);
   await page.waitForFunction(() => document.querySelector('.pin-chip .pin-name')?.textContent === 'Ролик Б');
   check('a chip can be dragged to the front', (await chips()).join('|') === 'Ролик Б|Ролик А');
-  await page.locator('.pin-chip', { hasText: 'Ролик А' }).dragTo(page.locator('.pin-chip', { hasText: 'Ролик Б' }));
+  check('a drag does not open the board it was dragged from', (await current()).includes('Главная'));
+  await dragChip('Ролик Б', 'Ролик А', true);
   await page.waitForFunction(() => document.querySelector('.pin-chip .pin-name')?.textContent === 'Ролик А');
+  check('and to the end', (await chips()).join('|') === 'Ролик А|Ролик Б');
 
   // Unpin from the chip's menu.
   await page.locator('.pin-chip', { hasText: 'Ролик Б' }).click({ button: 'right' });

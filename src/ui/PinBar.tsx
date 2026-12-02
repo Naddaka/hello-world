@@ -9,7 +9,37 @@ import { MAX_VISIBLE, isPinned, movePin, togglePin, unpin, usePins, visiblePins 
 
 const MAC = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform);
 const shortcut = (n: number) => `${MAC ? '⌘' : 'Ctrl+'}${n}`;
-const DRAG_TYPE = 'text/zadum-pin';
+/** Pointer distance (px) before a press counts as a drag. */
+const DRAG_START = 5;
+
+interface Drag {
+  id: string;
+  /** The chip the dragged one would land next to, and whether after it. */
+  target: string | null;
+  after: boolean;
+}
+
+/**
+ * Where a chip lands when dropped at pointer x: next to the chip under the
+ * pointer, on its left half (before) or right half (after).
+ */
+function landingAt(nav: HTMLElement | null, x: number): { target: string; after: boolean } | null {
+  if (!nav) return null;
+  const chips = [...nav.querySelectorAll<HTMLElement>('[data-pin-id]')];
+  if (!chips.length) return null;
+  for (const chip of chips) {
+    const r = chip.getBoundingClientRect();
+    if (x < r.left + r.width / 2) return { target: chip.dataset.pinId!, after: false };
+  }
+  return { target: chips[chips.length - 1].dataset.pinId!, after: true };
+}
+
+/** The new position of a pin dragged to land next to `target`. */
+export function destination(ids: string[], from: number, target: string, after: boolean): number {
+  let dest = ids.indexOf(target) + (after ? 1 : 0);
+  if (from < dest) dest -= 1;
+  return dest;
+}
 
 /** Pinned boards in the top bar: one click from anywhere. */
 export function PinBar() {
@@ -17,8 +47,10 @@ export function PinBar() {
   const elements = useStore((s) => s.elements);
   const boardId = useStore((s) => s.boardId);
   const ready = useStore((s) => s.ready);
-  const [over, setOver] = useState<string | null>(null);
-  const dragging = useRef<string | null>(null);
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const nav = useRef<HTMLElement | null>(null);
+  // A press that turned into a drag must not also open the board when released.
+  const swallowClick = useRef(false);
 
   // A board deleted for good no longer has an element: forget it. Only once the data is loaded.
   useEffect(() => {
@@ -40,50 +72,63 @@ export function PinBar() {
       { label: 'Открепить', hint: 'с панели', run: () => unpin(board.id) },
     ]);
 
+  /** Starts following the pointer; a short move is still a click. */
+  const press = (e: React.PointerEvent, id: string) => {
+    if (e.button !== 0) return;
+    const startX = e.clientX;
+    const startY = e.clientY;
+    let moved = false;
+    let landing: { target: string; after: boolean } | null = null;
+    const onMove = (ev: PointerEvent) => {
+      if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) < DRAG_START) return;
+      moved = true;
+      landing = landingAt(nav.current, ev.clientX);
+      setDrag({ id, target: landing?.target ?? null, after: landing?.after ?? false });
+    };
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      setDrag(null);
+      if (!moved) return;
+      swallowClick.current = true;
+      setTimeout(() => (swallowClick.current = false), 0);
+      const from = usePins.getState().ids.indexOf(id);
+      if (landing && landing.target !== id) {
+        movePin(from, destination(usePins.getState().ids, from, landing.target, landing.after));
+      }
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  };
+
   return (
     <>
-      <nav className="pins" aria-label="Закреплённые доски" data-tauri-drag-region>
+      <nav ref={nav} className="pins" aria-label="Закреплённые доски" data-tauri-drag-region>
         {shown.map((board, i) => {
           const tint = boardTint(board.color);
           const path = boardPath(elements, board.id).map((b) => b.title).join(' / ');
           const number = ids.indexOf(board.id) + 1;
           const hint = number <= 9 ? ` (${shortcut(number)})` : '';
           const isCurrent = board.id === boardId;
+          const dropClass = drag?.target === board.id && drag.id !== board.id ? (drag.after ? ' drop-after' : ' drop-before') : '';
           return (
             <button
               key={board.id}
               type="button"
-              className={`pin-chip${isCurrent ? ' on' : ''}${over === board.id ? ' drop' : ''}`}
+              className={`pin-chip${isCurrent ? ' on' : ''}${drag?.id === board.id ? ' dragging' : ''}${dropClass}`}
               data-pin-id={board.id}
               aria-current={isCurrent ? 'page' : undefined}
               title={`${path}${hint}`}
-              draggable
-              onClick={() => !isCurrent && open(board)}
+              onPointerDown={(e) => press(e, board.id)}
+              onClick={() => {
+                if (swallowClick.current) return;
+                if (!isCurrent) open(board);
+              }}
               onContextMenu={(e) => {
                 e.preventDefault();
                 menuFor(board, e.clientX, e.clientY);
-              }}
-              onDragStart={(e) => {
-                dragging.current = board.id;
-                e.dataTransfer.effectAllowed = 'move';
-                e.dataTransfer.setData(DRAG_TYPE, board.id);
-              }}
-              onDragOver={(e) => {
-                if (!dragging.current) return;
-                e.preventDefault();
-                setOver(board.id);
-              }}
-              onDragLeave={() => setOver(null)}
-              onDrop={(e) => {
-                e.preventDefault();
-                const from = dragging.current;
-                dragging.current = null;
-                setOver(null);
-                if (from && from !== board.id) movePin(ids.indexOf(from), ids.indexOf(board.id));
-              }}
-              onDragEnd={() => {
-                dragging.current = null;
-                setOver(null);
               }}
             >
               <span className="pin-icon" style={{ background: tint.bg, color: tint.fg }}>

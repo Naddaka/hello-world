@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { ZElement } from '../model/types';
 import { MAX_PINS, inTrash, movePin, normalize, pin, togglePin, unpin, usePins, visiblePins } from './pins';
+import { destination } from './PinBar';
 
 const board = (id: string, parentId: string | null, title: string, section = 'CANVAS') =>
   ({ id, type: 'BOARD', parentId, section, title, color: 'blue', x: 0, y: 0, z: 0, width: 8, createdAt: 0, updatedAt: 0 }) as unknown as ZElement;
@@ -55,5 +56,19 @@ describe('pinned boards', () => {
     expect(visiblePins(elements, ['p', 't', 'gone', 'note', 'inner', 'home']).map((b) => b.id)).toEqual(['p']);
     expect(inTrash(elements, 'inner')).toBe(true);
     expect(inTrash(elements, 'p')).toBe(false);
+  });
+});
+
+describe('dropping a chip', () => {
+  it('lands before or after the chip under the pointer, whichever way it moves', () => {
+    const ids = ['A', 'B', 'C'];
+    // Forward: A after C.
+    expect(destination(ids, 0, 'C', true)).toBe(2);
+    // Forward: A before B stays where it is.
+    expect(destination(ids, 0, 'B', false)).toBe(0);
+    // Backward: C before A.
+    expect(destination(ids, 2, 'A', false)).toBe(0);
+    // Backward: C after A.
+    expect(destination(ids, 2, 'A', true)).toBe(1);
   });
 });
