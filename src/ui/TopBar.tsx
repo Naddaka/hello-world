@@ -11,6 +11,7 @@ import { IconBoard, IconHome, IconMoon, IconPresent, IconRedo, IconSearch, IconS
 import { boardTint, isHexColor, textOn } from './colors';
 import { BoardAiMenu } from '../ai/BoardAiMenu';
 import { boardAiItems } from '../ai/boardAi';
+import { PinBar } from './PinBar';
 
 const macOverlay = isTauri() && /Macintosh/.test(navigator.userAgent);
 // Full-window views (documents) also need room for the window buttons.
@@ -90,6 +91,7 @@ export function TopBar() {
           );
         })}
       </nav>
+      <PinBar />
       <div className="spacer" data-tauri-drag-region />
       <button type="button" className="search" onClick={() => actions.setPanel('search')}>
         <IconSearch size={15} />

@@ -61,3 +61,5 @@ export const IconSketch = make(<><rect x="3" y="5" width="18" height="14" rx="2"
 export const IconComment = make(<path d="M4 5h16v11H9l-5 4z" />);
 export const IconShortcut = make(<><path d="M9 15l6-6" /><path d="M10 9h5v5" /></>, { stroke: 2.4 });
 export const IconSparkle = make(<><path d="M10 3l1.7 4.8L16.5 9.5l-4.8 1.7L10 16l-1.7-4.8L3.5 9.5l4.8-1.7z" /><path d="M18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9z" /></>, { stroke: 1.7 });
+
+export const IconPin = make(<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />, { stroke: 1.7 });

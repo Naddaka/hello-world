@@ -8,6 +8,7 @@ import { startBoardDrawing, useBoardDraw } from '../draw/BoardDraw';
 import { useSketchEditor } from '../draw/SketchEditor';
 import { usePresent } from './Presentation';
 import { shortcutKey } from './keys';
+import { usePins, visiblePins } from './pins';
 
 function isTyping(target: EventTarget | null) {
   const el = target as HTMLElement | null;
@@ -45,6 +46,15 @@ export function useShortcuts() {
       const state = useStore.getState();
       const selected = state.selection.map((id) => state.elements[id]).filter(Boolean);
 
+      // ⌘1…⌘9: the pinned boards in the top bar, in order.
+      if (mod && !e.shiftKey && /^[1-9]$/.test(key)) {
+        const board = visiblePins(useStore.getState().elements, usePins.getState().ids)[Number(key) - 1];
+        if (board) {
+          e.preventDefault();
+          actions.openBoard(board.id);
+          return;
+        }
+      }
       if (mod && key === 'z') {
         e.preventDefault();
         if (e.shiftKey) actions.redo();

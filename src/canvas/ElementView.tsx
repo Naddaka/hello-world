@@ -31,6 +31,7 @@ import { descendants } from '../model/store';
 import { useFrameDrop } from '../draw/frameDrop';
 import { describeImages } from '../ai/boardAi';
 import { openFrameImage } from '../ai/FrameImage';
+import { isPinned, togglePin } from '../ui/pins';
 
 /**
  * Where an element is drawn: absolutely positioned on the canvas, or in the
@@ -44,6 +45,7 @@ function elementMenu(element: ZElement, ids: string[], mode: ViewMode, at: { x: 
   const items: MenuEntry[] = [];
   if (!many && element.type === 'BOARD') {
     items.push({ label: 'Открыть', hint: '↵', run: () => actions.openBoard(element.id) });
+    items.push({ label: isPinned(element.id) ? 'Открепить от панели' : 'Закрепить на панели', run: () => togglePin(element.id) });
     items.push({ label: 'Переименовать', run: () => actions.setEditing(element.id) });
     items.push({ label: 'Создать ярлык на доску', run: () => actions.createAlias(element.id, element.parentId ?? boardId, element.x + 16, element.y) });
     items.push(element.isTemplate ? { label: 'Вернуть шаблон в доску', run: () => actions.setTemplate(element.id, false) } : { label: 'Сделать шаблоном', run: () => actions.setTemplate(element.id, true) });
