@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { BoardElement, ZElement } from '../model/types';
+import { HOME_ID, type BoardElement, type ZElement } from '../model/types';
 
 /**
  * Pinned boards: a short list of boards kept at hand in the top bar, on this
@@ -44,7 +44,8 @@ export const isPinned = (id: string) => usePins.getState().ids.includes(id);
 
 export function pin(id: string) {
   const ids = usePins.getState().ids;
-  if (!id || ids.includes(id) || ids.length >= MAX_PINS) return;
+  // The home board is always first in the breadcrumbs; a chip for it would only repeat that.
+  if (!id || id === HOME_ID || ids.includes(id) || ids.length >= MAX_PINS) return;
   store([...ids, id]);
 }
 
@@ -79,7 +80,7 @@ export function visiblePins(elements: Record<string, ZElement>, ids: string[]): 
   const out: BoardElement[] = [];
   for (const id of ids) {
     const e = elements[id];
-    if (e?.type === 'BOARD' && !inTrash(elements, id)) out.push(e);
+    if (e?.type === 'BOARD' && id !== HOME_ID && !inTrash(elements, id)) out.push(e);
   }
   return out;
 }

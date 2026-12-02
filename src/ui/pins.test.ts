@@ -17,6 +17,12 @@ describe('pinned boards', () => {
     expect(normalize(Array.from({ length: MAX_PINS + 5 }, (_, i) => `x${i}`))).toHaveLength(MAX_PINS);
   });
 
+  it('never pins the home board: it is always in the breadcrumbs', () => {
+    pin('home');
+    togglePin('home');
+    expect(usePins.getState().ids).toEqual([]);
+  });
+
   it('pins, unpins and toggles, and remembers on this device', () => {
     pin('a');
     pin('b');
@@ -46,7 +52,7 @@ describe('pinned boards', () => {
       inner: board('inner', 't', 'Внутри корзины'),
       note: { id: 'note', type: 'CARD', parentId: 'home', section: 'CANVAS' } as unknown as ZElement,
     };
-    expect(visiblePins(elements, ['p', 't', 'gone', 'note', 'inner', 'home']).map((b) => b.id)).toEqual(['p', 'home']);
+    expect(visiblePins(elements, ['p', 't', 'gone', 'note', 'inner', 'home']).map((b) => b.id)).toEqual(['p']);
     expect(inTrash(elements, 'inner')).toBe(true);
     expect(inTrash(elements, 'p')).toBe(false);
   });

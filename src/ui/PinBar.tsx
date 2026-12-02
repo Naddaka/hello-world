@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { actions, boardPath, useStore } from '../model/store';
-import type { BoardElement } from '../model/types';
+import { HOME_ID, type BoardElement } from '../model/types';
 import { BoardIcon } from '../icons/boardIcons';
 import { boardTint } from './colors';
 import { openMenu } from './ContextMenu';
@@ -109,7 +109,7 @@ export function PinBar() {
           </button>
         )}
       </nav>
-      {current && current.type === 'BOARD' && (
+      {current && current.type === 'BOARD' && boardId !== HOME_ID && (
         <button
           type="button"
           className={`ibtn pin-toggle${currentPinned ? ' on' : ''}`}
