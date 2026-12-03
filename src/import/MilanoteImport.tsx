@@ -247,8 +247,8 @@ export function MilanoteImportDialog() {
         {step.kind === 'confirm' && (
           <div className="modal-body">
             <p>
-              Нашлось {trCount(Object.keys(step.data.elements).length, 'элемент|элемента|элементов')} на{' '}
-              {trCount(step.data.boardCount ?? 0, 'доске|досках|досках')}.
+              Нашлось {Object.keys(step.data.elements).length} {trCount(Object.keys(step.data.elements).length, 'элемент|элемента|элементов')} на{' '}
+              {step.data.boardCount ?? 0} {trCount(step.data.boardCount ?? 0, 'доске|досках|досках')}.
               {step.data.errors?.length ? tr(' Не удалось получить досок: {p0} — подробности будут в отчёте.', { p0: step.data.errors.length }) : ''}
             </p>
             <p>{tr("Всё появится на главной доске как доска «Milanote». Сначала скачаю файлы — это может занять время.")}</p>
@@ -285,7 +285,7 @@ export function MilanoteImportDialog() {
         {step.kind === 'icons-done' && (
           <div className="modal-body">
             <p>
-              {step.result.updated ? tr('Иконки обновлены у {p0}.', { p0: trCount(step.result.updated, 'доски|доски|досок') }) : tr('Менять было нечего.')} Отменить можно одним ⌘Z.
+              {step.result.updated ? tr('Иконки обновлены у {p0}.', { p0: `${step.result.updated} ${trCount(step.result.updated, 'доски|доски|досок')}` }) : tr('Менять было нечего.')} Отменить можно одним ⌘Z.
             </p>
             <IconSummary icons={step.result} />
             {step.result.kept > 0 && <p className="side-hint mn-note">{tr('Оставил как есть — у доски уже была иконка: {p0}.', { p0: step.result.kept })}</p>}

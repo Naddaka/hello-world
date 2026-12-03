@@ -38,7 +38,7 @@ function scope(): { boardId: string; all: ZElement[]; selected: ZElement[]; pick
 }
 
 const withText = (e: ZElement) => !['LINE', 'DRAWING', 'COLUMN', 'BOARD', 'ALIAS', 'LABEL'].includes(e.type) && !!elementText(e).trim();
-const cards = (n: number) => trCount(n, 'карточка|карточки|карточек');
+const cards = (n: number) => `${n} ${trCount(n, 'карточка|карточки|карточек')}`;
 
 // ---------- ask the boards ----------
 
@@ -220,7 +220,7 @@ function arrange() {
   const ids = new Set(notes.map((n) => n.id));
   openAiJob<{ groups: Group[] }>({
     title: tr('Разложить по колонкам'),
-    sends: tr('текст {p0} с этой доски', { p0: trCount(notes.length, 'заметка|заметки|заметок') }),
+    sends: tr('текст {p0} с этой доски', { p0: `${notes.length} ${trCount(notes.length, 'заметка|заметки|заметок')}` }),
     request: arrangeRequest(boardForModel(elements, boardId, ids), notes.length),
     wide: true,
     Result: ({ answer, close }) => <ArrangeResult groups={checkGroups(answer.data?.groups, ids)} total={notes.length} close={close} />,
@@ -301,7 +301,7 @@ function suggestLabels() {
   const existing = allLabels(elements);
   openAiJob<{ labels: LabelProposal[] }>({
     title: tr('Предложить метки'),
-    sends: tr('текст {p0} с этой доски и названия ваших меток', { p0: trCount(targets.length, 'карточка|карточки|карточек') }),
+    sends: tr('текст {p0} с этой доски и названия ваших меток', { p0: `${targets.length} ${trCount(targets.length, 'карточка|карточки|карточек')}` }),
     request: labelsRequest(boardForModel(elements, boardId, ids), existing.map((l) => l.name)),
     wide: true,
     Result: ({ answer, close }) => <LabelsResult proposals={answer.data?.labels} ids={ids} close={close} />,
@@ -399,7 +399,7 @@ export function describeImages(only?: ImageElement[]) {
   type Described = { id: string; note: ImageNote | null; error?: string };
   openAiJob<Described[]>({
     title: images.length === 1 ? 'Описать картинку' : tr('Описать картинки'),
-    sends: tr('{p0} с этой доски (уменьшенные копии)', { p0: trCount(images.length, 'картинка|картинки|картинок') }),
+    sends: tr('{p0} с этой доски (уменьшенные копии)', { p0: `${images.length} ${trCount(images.length, 'картинка|картинки|картинок')}` }),
     request: { system: IMAGE_SYSTEM, prompt: tr('Опиши это изображение.'), schema: IMAGE_SCHEMA },
     approxTokens: images.length * TOKENS_PER_IMAGE,
     wide: true,
@@ -509,7 +509,7 @@ export function boardAiItems(): BoardAiItem[] {
   return [
     { label: tr('Спросить доски…'), hint: tr('Вопрос по всем доскам; ответ со ссылками на карточки'), run: () => useAskBoards.setState({ open: true }) },
     { label: picked ? tr('Сводка выделенного ({p0})', { p0: texts }) : tr('Сводка доски'), hint: tr('Главное из карточек — заметкой или документом'), disabled: !texts, run: summarize },
-    { label: picked ? tr('Разложить выделенные заметки ({p0})', { p0: notes }) : tr('Разложить заметки по колонкам'), hint: notes >= 3 ? tr('Соберёт {p0} вне колонок в колонки по смыслу', { p0: trCount(notes, 'заметку|заметки|заметок') }) : tr('Нужно хотя бы три заметки вне колонок'), disabled: notes < 3, run: arrange },
+    { label: picked ? tr('Разложить выделенные заметки ({p0})', { p0: notes }) : tr('Разложить заметки по колонкам'), hint: notes >= 3 ? tr('Соберёт {p0} вне колонок в колонки по смыслу', { p0: `${notes} ${trCount(notes, 'заметку|заметки|заметок')}` }) : tr('Нужно хотя бы три заметки вне колонок'), disabled: notes < 3, run: arrange },
     { label: tr('Предложить метки'), hint: picked ? tr('Для выделенных карточек ({p0})', { p0: texts }) : tr('Для заметок этой доски'), disabled: texts < 2, run: suggestLabels },
     { label: pictures === 1 ? tr('Описать картинку') : tr('Описать картинки'), hint: pictures ? tr('Что на {p0} и текст с них — чтобы находить поиском', { p0: pictures === 1 ? tr('картинке') : tr('картинках ({p0})', { p0: pictures }) }) : tr('На доске нет картинок'), disabled: !pictures, run: () => describeImages() },
   ];
