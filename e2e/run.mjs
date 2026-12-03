@@ -38,6 +38,12 @@ try {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 
+  // The checks are written in Russian; the app's default language is Ukrainian.
+  await page.addInitScript(() => {
+    try {
+      if (!localStorage.getItem('zadum.locale')) localStorage.setItem('zadum.locale', 'ru');
+    } catch {}
+  });
   await page.goto(`http://localhost:${PORT}/`);
   await page.waitForSelector('text=Добро пожаловать в Zadum');
   check('first launch shows the welcome note and sample board', await page.isVisible('text=Мой первый проект'));
