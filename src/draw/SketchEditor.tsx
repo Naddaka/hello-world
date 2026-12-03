@@ -7,6 +7,7 @@ import { handleDrawKey, hitsStroke, PEN_SIZES, strokePath, useDrawTool } from '.
 import { DrawToolbar } from './DrawToolbar';
 import { shotNumber, sizeShort } from '../script/storyboard';
 import { shortcutKey } from '../ui/keys';
+import { tr } from '../i18n';
 
 /** Sketch and image strokes use 1000 units across the width. */
 const UNITS = 1000;
@@ -37,14 +38,14 @@ export function SketchCard({ element, selected }: { element: SketchElement; sele
     <figure className={`media-card sketch-card${shot ? ' frame-card' : ''}${selected ? ' selected' : ''}`}>
       {shot && (
         <div className="frame-head">
-          <span className="frame-no">{shotNumber(shot) || 'Кадр'}</span>
+          <span className="frame-no">{shotNumber(shot) || tr('Кадр')}</span>
           <span className="frame-facts">{facts}</span>
-          {shot.duration != null && <span className="frame-dur">{shot.duration} с</span>}
+          {shot.duration != null && <span className="frame-dur">{shot.duration} {tr('с')}</span>}
         </div>
       )}
       <div className="sketch-surface" style={{ aspectRatio: `${element.aspect}`, backgroundImage: backdrop ? `url("${backdrop}")` : undefined }}>
         <StrokesSvg strokes={element.strokes} aspect={element.aspect} className="sketch-svg" />
-        {element.strokes.length === 0 && !backdrop && <span className="sketch-empty">Двойной клик — рисовать<br />или перетащите сюда картинку</span>}
+        {element.strokes.length === 0 && !backdrop && <span className="sketch-empty">{tr("Двойной клик — рисовать")}<br />{tr("или перетащите сюда картинку")}</span>}
       </div>
       {element.caption && <figcaption>{element.caption}</figcaption>}
     </figure>
@@ -129,9 +130,9 @@ function Editor({ element }: { element: SketchElement | ImageElement }) {
   };
 
   return (
-    <div className="sketch-overlay" role="dialog" aria-label={isImage ? 'Рисование на изображении' : 'Скетч'}>
+    <div className="sketch-overlay" role="dialog" aria-label={isImage ? 'Рисование на изображении' : tr('Скетч')}>
       <header className="doc-head" data-tauri-drag-region>
-        <span className="sketch-title">{isImage ? `Рисование: ${element.name}` : 'Скетч'}</span>
+        <span className="sketch-title">{isImage ? tr('Рисование: {p0}', { p0: element.name }) : tr('Скетч')}</span>
         {!isImage && (
           <span className="aspect-pick">
             {ASPECTS.map((a) => (
@@ -141,7 +142,7 @@ function Editor({ element }: { element: SketchElement | ImageElement }) {
             ))}
           </span>
         )}
-        <button type="button" className="link-btn" style={{ marginLeft: 'auto' }} disabled={strokes.length === 0} onClick={() => setStrokes([])}>Очистить</button>
+        <button type="button" className="link-btn" style={{ marginLeft: 'auto' }} disabled={strokes.length === 0} onClick={() => setStrokes([])}>{tr("Очистить")}</button>
       </header>
       <div className="sketch-stage">
         <div
@@ -158,7 +159,7 @@ function Editor({ element }: { element: SketchElement | ImageElement }) {
         </div>
       </div>
       <div className="draw-bar-wrap">
-        <DrawToolbar onDone={close} doneLabel="Сохранить" />
+        <DrawToolbar onDone={close} doneLabel={tr("Сохранить")} />
       </div>
     </div>
   );

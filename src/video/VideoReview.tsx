@@ -12,6 +12,7 @@ import { freeSpot } from '../canvas/placement';
 import { confirmDialog } from '../ui/Confirm';
 import { setPosterFromFrame } from './posters';
 import { reviewTasksAsIs, reviewTasksWithAi } from '../ai/reviewAi';
+import { tr } from '../i18n';
 
 /** Which video or audio file is open for review. */
 export const useReview = create<{ id: string | null }>(() => ({ id: null }));
@@ -20,7 +21,7 @@ export const openReview = (id: string) => useReview.setState({ id });
 export const isReviewable = (e: { type: string; mime?: string }) => e.type === 'FILE' && /^(video|audio)\//.test(e.mime ?? '');
 
 const COLORS: MarkerColor[] = ['blue', 'red', 'green', 'yellow', 'purple'];
-const COLOR_LABELS: Record<MarkerColor, string> = { blue: 'Синий', red: 'Красный', green: 'Зелёный', yellow: 'Жёлтый', purple: 'Фиолетовый' };
+const COLOR_LABELS: Record<MarkerColor, string> = { blue: tr('Синий'), red: tr('Красный'), green: tr('Зелёный'), yellow: tr('Жёлтый'), purple: tr('Фиолетовый') };
 
 /** Path editing software should open: the original file if it was imported from disk, else the library copy (desktop only). */
 async function mediaPath(file: FileElement): Promise<string | undefined> {
@@ -37,21 +38,21 @@ async function exportMarkers(file: FileElement, kind: ExportKind, duration: numb
   const fps = file.fps ?? DEFAULT_FPS;
   const df = !!file.dropFrame && canDropFrame(fps);
   const markers = file.markers ?? [];
-  const base = file.name.replace(/\.[^.]+$/, '') || 'Видео';
+  const base = file.name.replace(/\.[^.]+$/, '') || tr('Видео');
   const clip = { name: file.name, duration, path: await mediaPath(file), width: size.w || undefined, height: size.h || undefined };
   switch (kind) {
     case 'edl':
-      return saveFile(fileName(`${base} — маркеры`, 'edl'), toResolveEdl(markers, fps, base, 1, df), 'text/plain', { name: 'EDL', extensions: ['edl'] });
+      return saveFile(fileName(tr('{p0} — маркеры', { p0: base }), 'edl'), toResolveEdl(markers, fps, base, 1, df), 'text/plain', { name: 'EDL', extensions: ['edl'] });
     case 'premiere':
-      return saveFile(fileName(`${base} — ревью`, 'xml'), toPremiereXml(markers, fps, clip, df), 'application/xml', { name: 'XML', extensions: ['xml'] });
+      return saveFile(fileName(tr('{p0} — ревью', { p0: base }), 'xml'), toPremiereXml(markers, fps, clip, df), 'application/xml', { name: 'XML', extensions: ['xml'] });
     case 'fcpxml':
-      return saveFile(fileName(`${base} — ревью`, 'fcpxml'), toFcpxml(markers, fps, clip, df), 'application/xml', { name: 'FCPXML', extensions: ['fcpxml'] });
+      return saveFile(fileName(tr('{p0} — ревью', { p0: base }), 'fcpxml'), toFcpxml(markers, fps, clip, df), 'application/xml', { name: 'FCPXML', extensions: ['fcpxml'] });
     case 'csv':
-      return saveFile(fileName(`${base} — комментарии`, 'csv'), toMarkersCsv(markers, fps, df), 'text/csv', { name: 'CSV', extensions: ['csv'] });
+      return saveFile(fileName(tr('{p0} — комментарии', { p0: base }), 'csv'), toMarkersCsv(markers, fps, df), 'text/csv', { name: 'CSV', extensions: ['csv'] });
     case 'youtube': {
       const problems = youtubeChapterProblems(markers, duration);
-      if (problems.length && !(await confirmDialog({ title: 'YouTube не покажет эти главы', message: `Причина: ${problems.join('; ')}. Нужно не меньше трёх глав, первая — с 0:00, каждая не короче 10 секунд.`, confirm: 'Сохранить всё равно' }))) return false;
-      return saveFile(fileName(`${base} — главы`, 'txt'), toYoutubeChapters(markers), 'text/plain', { name: 'Текст', extensions: ['txt'] });
+      if (problems.length && !(await confirmDialog({ title: tr('YouTube не покажет эти главы'), message: tr('Причина: {p0}. Нужно не меньше трёх глав, первая — с 0:00, каждая не короче 10 секунд.', { p0: problems.join('; ') }), confirm: tr('Сохранить всё равно') }))) return false;
+      return saveFile(fileName(tr('{p0} — главы', { p0: base }), 'txt'), toYoutubeChapters(markers), 'text/plain', { name: tr('Текст'), extensions: ['txt'] });
     }
   }
 }
@@ -205,30 +206,30 @@ function Review({ file }: { file: FileElement }) {
   const size = { w: video.current?.videoWidth ?? 0, h: video.current?.videoHeight ?? 0 };
 
   return (
-    <div className="doc-overlay vr-overlay" role="dialog" aria-label={`Ревью: ${file.name}`}>
+    <div className="doc-overlay vr-overlay" role="dialog" aria-label={tr('Ревью: {p0}', { p0: file.name })}>
       <header className="doc-head" data-tauri-drag-region>
         <button type="button" className="link-btn" onClick={close}>
-          ← К доске
+          {tr("← К доске")}
         </button>
         <span className="vr-title">{file.name}</span>
         <span className="doc-count" style={{ marginLeft: 'auto' }}>
-          {markers.length ? `${markers.length} комм. · открыто ${open}` : 'Комментариев пока нет'}
+          {markers.length ? tr('{p0} комм. · открыто {p1}', { p0: markers.length, p1: open }) : tr('Комментариев пока нет')}
         </span>
         <label className="sp-check">
-          Кадров/с
+          {tr("Кадров/с")}
           <select
             className="sp-select"
             value={fps}
             title={
               file.fpsVariable
-                ? 'У файла переменная частота кадров: взята ближайшая стандартная, с которой работают монтажные программы'
+                ? tr('У файла переменная частота кадров: взята ближайшая стандартная, с которой работают монтажные программы')
                 : file.fpsRounded
-                  ? 'Частота файла чуть отличается от стандартной (например, у записи экрана) — взята стандартная'
+                  ? tr('Частота файла чуть отличается от стандартной (например, у записи экрана) — взята стандартная')
                   : file.fpsDetected
-                  ? 'Определено по файлу'
+                  ? tr('Определено по файлу')
                   : file.fps == null
-                    ? 'Не определено — выберите частоту'
-                    : 'Выбрано вручную'
+                    ? tr('Не определено — выберите частоту')
+                    : tr('Выбрано вручную')
             }
             onChange={(e) => actions.update(file.id, { fps: Number(e.target.value), fpsDetected: false, fpsVariable: false, fpsRounded: false })}
           >
@@ -237,13 +238,13 @@ function Review({ file }: { file: FileElement }) {
               .map((r) => (
                 <option key={r} value={r}>
                   {r}
-                  {file.fpsDetected && r === fps ? (file.fpsVariable ? ' — переменная частота' : file.fpsRounded ? ' (≈ по файлу)' : ' (по файлу)') : ''}
+                  {file.fpsDetected && r === fps ? (file.fpsVariable ? ' — переменная частота' : file.fpsRounded ? ' (≈ по файлу)' : tr(' (по файлу)')) : ''}
                 </option>
               ))}
           </select>
         </label>
         {canDropFrame(fps) && (
-          <label className="sp-check" title="Drop-frame: таймкод с «;», идёт вровень с часами">
+          <label className="sp-check" title={tr("Drop-frame: таймкод с «;», идёт вровень с часами")}>
             <input type="checkbox" checked={df} onChange={(e) => actions.update(file.id, { dropFrame: e.target.checked })} />
             DF
           </label>
@@ -252,35 +253,35 @@ function Review({ file }: { file: FileElement }) {
           <button
             type="button"
             className="ibtn wide"
-            title="Показывать этот кадр на карточке видео, пока оно не запущено"
+            title={tr("Показывать этот кадр на карточке видео, пока оно не запущено")}
             onClick={async () => {
               if (!video.current) return;
               video.current.pause();
               const ok = await setPosterFromFrame(file, video.current);
-              actions.showToast(ok ? `Обложка — кадр ${tc(video.current.currentTime)}` : 'Не удалось взять кадр');
+              actions.showToast(ok ? tr('Обложка — кадр {p0}', { p0: tc(video.current.currentTime) }) : tr('Не удалось взять кадр'));
             }}
           >
-            Кадр на обложку
+            {tr("Кадр на обложку")}
           </button>
         )}
         {isVideo && (
           <button
             type="button"
             className="ibtn wide"
-            title="Сохранить текущий кадр картинкой на доске"
+            title={tr("Сохранить текущий кадр картинкой на доске")}
             onClick={async () => {
               if (!video.current) return;
               video.current.pause();
               const id = await grabFrame(file, video.current);
-              actions.showToast(id ? `Стоп-кадр ${tc(video.current.currentTime)} добавлен на доску` : 'Не удалось взять кадр');
+              actions.showToast(id ? tr('Стоп-кадр {p0} добавлен на доску', { p0: tc(video.current.currentTime) }) : tr('Не удалось взять кадр'));
             }}
           >
-            Стоп-кадр в карточку
+            {tr("Стоп-кадр в карточку")}
           </button>
         )}
         <div style={{ position: 'relative' }}>
           <button type="button" className="ibtn wide" aria-expanded={tasksMenu} disabled={!markers.length} onClick={() => { setMenu(false); setTasksMenu(!tasksMenu); }}>
-            В задачи ▾
+            {tr("В задачи ▾")}
           </button>
           {tasksMenu && (
             <div className="popover panel" style={{ left: 'auto', right: 0, width: 290 }} role="menu">
@@ -293,8 +294,8 @@ function Review({ file }: { file: FileElement }) {
                   reviewTasksAsIs(file, markers, tc);
                 }}
               >
-                <span>Список задач как есть</span>
-                <small>Каждый комментарий — задача с таймкодом, на доске рядом с видео</small>
+                <span>{tr("Список задач как есть")}</span>
+                <small>{tr("Каждый комментарий — задача с таймкодом, на доске рядом с видео")}</small>
               </button>
               <button
                 type="button"
@@ -306,25 +307,25 @@ function Review({ file }: { file: FileElement }) {
                   reviewTasksWithAi(file, markers, tc);
                 }}
               >
-                <span>Список правок с ИИ</span>
-                <small>Объединит комментарии об одном и том же и сформулирует как действия</small>
+                <span>{tr("Список правок с ИИ")}</span>
+                <small>{tr("Объединит комментарии об одном и том же и сформулирует как действия")}</small>
               </button>
             </div>
           )}
         </div>
         <div style={{ position: 'relative' }}>
           <button type="button" className="btn-accent" aria-expanded={menu} disabled={!markers.length} onClick={() => { setTasksMenu(false); setMenu(!menu); }}>
-            Экспорт маркеров
+            {tr("Экспорт маркеров")}
           </button>
           {menu && (
             <div className="popover panel" style={{ left: 'auto', right: 0, width: 270 }} role="menu">
               {(
                 [
                   ['edl', 'DaVinci Resolve (EDL)', 'Timeline → Import → Timeline Markers from EDL'],
-                  ['premiere', 'Premiere Pro (XML)', 'Файл → Импорт: секвенция с маркерами'],
-                  ['fcpxml', 'Final Cut Pro (FCPXML)', 'Проект с маркерами; открытые — как задачи'],
-                  ['csv', 'Таблица (CSV)', 'Таймкод, комментарий, отметка'],
-                  ['youtube', 'Главы YouTube', 'Для описания ролика'],
+                  ['premiere', 'Premiere Pro (XML)', tr('Файл → Импорт: секвенция с маркерами')],
+                  ['fcpxml', 'Final Cut Pro (FCPXML)', tr('Проект с маркерами; открытые — как задачи')],
+                  ['csv', tr('Таблица (CSV)'), tr('Таймкод, комментарий, отметка')],
+                  ['youtube', tr('Главы YouTube'), tr('Для описания ролика')],
                 ] as const
               ).map(([kind, label, hint]) => (
                 <button
@@ -340,7 +341,7 @@ function Review({ file }: { file: FileElement }) {
                   <span>{label}</span>
                   <small>
                     {hint}
-                    {(kind === 'premiere' || kind === 'fcpxml') && !file.sourcePath ? '. Ссылается на копию в медиатеке Zadum — в монтажке перелинкуйте на оригинал' : ''}
+                    {(kind === 'premiere' || kind === 'fcpxml') && !file.sourcePath ? tr('. Ссылается на копию в медиатеке Zadum — в монтажке перелинкуйте на оригинал') : ''}
                   </small>
                 </button>
               ))}
@@ -380,13 +381,13 @@ function Review({ file }: { file: FileElement }) {
               ))}
           </div>
           <div className="vr-controls">
-            <button type="button" className="ibtn" aria-label="Кадр назад (←)" title="Кадр назад (←)" onClick={() => step(-1)}>
+            <button type="button" className="ibtn" aria-label={tr("Кадр назад (←)")} title={tr("Кадр назад (←)")} onClick={() => step(-1)}>
               ⏮
             </button>
-            <button type="button" className="ibtn vr-play" aria-label={playing ? 'Пауза (пробел)' : 'Воспроизвести (пробел)'} onClick={toggle}>
+            <button type="button" className="ibtn vr-play" aria-label={playing ? 'Пауза (пробел)' : tr('Воспроизвести (пробел)')} onClick={toggle}>
               {playing ? '❚❚' : '▶'}
             </button>
-            <button type="button" className="ibtn" aria-label="Кадр вперёд (→)" title="Кадр вперёд (→)" onClick={() => step(1)}>
+            <button type="button" className="ibtn" aria-label={tr("Кадр вперёд (→)")} title={tr("Кадр вперёд (→)")} onClick={() => step(1)}>
               ⏭
             </button>
             <span className="vr-tc" aria-live="off">
@@ -395,7 +396,7 @@ function Review({ file }: { file: FileElement }) {
             <div
               className="vr-timeline"
               role="slider"
-              aria-label="Позиция"
+              aria-label={tr("Позиция")}
               aria-valuemin={0}
               aria-valuemax={Math.round(duration)}
               aria-valuenow={Math.round(time)}
@@ -434,9 +435,9 @@ function Review({ file }: { file: FileElement }) {
             </div>
             <span className="vr-tc muted">{tc(duration)}</span>
           </div>
-          <p className="vr-keys">Пробел — пуск/пауза · ← → — кадр (с Shift — секунда) · M — комментарий · [ ] — к соседнему комментарию</p>
+          <p className="vr-keys">{tr("Пробел — пуск/пауза · ← → — кадр (с Shift — секунда) · M — комментарий · [ ] — к соседнему комментарию")}</p>
         </div>
-        <aside className="vr-side" aria-label="Комментарии">
+        <aside className="vr-side" aria-label={tr("Комментарии")}>
           <form
             className="vr-new"
             onSubmit={(e) => {
@@ -445,8 +446,8 @@ function Review({ file }: { file: FileElement }) {
             }}
           >
             <div className="vr-new-head">
-              <span>Комментарий на {tc(time)}</span>
-              <span className="vr-colors" role="radiogroup" aria-label="Цвет маркера">
+              <span>{tr('Комментарий на {p0}', { p0: tc(time) })}</span>
+              <span className="vr-colors" role="radiogroup" aria-label={tr("Цвет маркера")}>
                 {COLORS.map((c) => (
                   <button key={c} type="button" role="radio" aria-checked={c === color} aria-label={COLOR_LABELS[c]} className={`vr-dot c-${c}${c === color ? ' on' : ''}`} onClick={() => setColor(c)} />
                 ))}
@@ -456,7 +457,7 @@ function Review({ file }: { file: FileElement }) {
               ref={input}
               rows={2}
               value={draft}
-              placeholder="Что поправить в этом месте… (Enter — добавить)"
+              placeholder={tr("Что поправить в этом месте… (Enter — добавить)")}
               onFocus={() => video.current?.pause()}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
@@ -468,35 +469,35 @@ function Review({ file }: { file: FileElement }) {
             />
           </form>
           <label className="vr-filter">
-            <input type="checkbox" checked={hideDone} onChange={(e) => setHideDone(e.target.checked)} /> Скрыть исправленные
+            <input type="checkbox" checked={hideDone} onChange={(e) => setHideDone(e.target.checked)} /> {tr('Скрыть исправленные')}
           </label>
           <ol className="vr-list">
             {shown.map((m) => (
               <li key={m.id} className={`vr-item${m.done ? ' done' : ''}${Math.abs(m.time - time) < 0.5 / fps + 0.02 ? ' current' : ''}`}>
-                <button type="button" className={`vr-time c-${m.color}`} onClick={() => seek(m.time)} title="Перейти">
+                <button type="button" className={`vr-time c-${m.color}`} onClick={() => seek(m.time)} title={tr("Перейти")}>
                   {clock(m.time)}
                   <small>{tc(m.time)}</small>
                 </button>
                 <textarea
                   key={`${m.id}:${m.text}`}
                   className="vr-text"
-                  aria-label={`Комментарий на ${tc(m.time)}`}
+                  aria-label={tr('Комментарий на {p0}', { p0: tc(m.time) })}
                   defaultValue={m.text}
                   rows={Math.min(4, m.text.split('\n').length + Math.floor(m.text.length / 40))}
                   onBlur={(e) => e.target.value.trim() !== m.text && setMarkers((file.markers ?? []).map((x) => (x.id === m.id ? { ...x, text: e.target.value.trim() } : x)))}
                 />
                 <span className="vr-item-actions">
-                  <label title="Исправлено">
+                  <label title={tr("Исправлено")}>
                     <input type="checkbox" checked={m.done} onChange={(e) => setMarkers((file.markers ?? []).map((x) => (x.id === m.id ? { ...x, done: e.target.checked } : x)))} />
-                    <span className="sr-only">Исправлено</span>
+                    <span className="sr-only">{tr("Исправлено")}</span>
                   </label>
-                  <button type="button" className="ibtn sp-bd-del" aria-label="Удалить комментарий" onClick={() => setMarkers((file.markers ?? []).filter((x) => x.id !== m.id))}>
+                  <button type="button" className="ibtn sp-bd-del" aria-label={tr("Удалить комментарий")} onClick={() => setMarkers((file.markers ?? []).filter((x) => x.id !== m.id))}>
                     ✕
                   </button>
                 </span>
               </li>
             ))}
-            {!shown.length && <li className="col-empty">{markers.length ? 'Всё исправлено' : 'Поставьте видео на паузу в нужном месте и напишите комментарий'}</li>}
+            {!shown.length && <li className="col-empty">{markers.length ? 'Всё исправлено' : tr('Поставьте видео на паузу в нужном месте и напишите комментарий')}</li>}
           </ol>
         </aside>
       </div>

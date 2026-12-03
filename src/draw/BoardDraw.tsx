@@ -6,6 +6,7 @@ import { screenToCanvas } from '../canvas/runtime';
 import { bounds, handleDrawKey, hitsStroke, PEN_SIZES, strokePath, useDrawTool } from './strokes';
 import { DrawToolbar } from './DrawToolbar';
 import { shortcutKey } from '../ui/keys';
+import { tr } from '../i18n';
 
 interface BoardDrawState {
   active: boolean;
@@ -131,7 +132,7 @@ export function BoardDrawStrokes() {
 /** A saved board drawing. */
 export function DrawingView({ element, selected }: { element: DrawingElement; selected: boolean }) {
   return (
-    <svg className={`drawing${selected ? ' selected' : ''}`} width={element.width * GRID} height={element.height} viewBox={`0 0 ${element.width * GRID} ${element.height}`} role="img" aria-label="Рисунок">
+    <svg className={`drawing${selected ? ' selected' : ''}`} width={element.width * GRID} height={element.height} viewBox={`0 0 ${element.width * GRID} ${element.height}`} role="img" aria-label={tr("Рисунок")}>
       {element.strokes.map((s, i) => (
         <path key={i} d={strokePath(s.points)} stroke={s.color} strokeWidth={s.size} fill="none" strokeLinecap="round" strokeLinejoin="round" />
       ))}

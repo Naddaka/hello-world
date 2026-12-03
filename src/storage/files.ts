@@ -1,4 +1,5 @@
 import { isTauri } from './repo';
+import { tr } from '../i18n';
 
 /**
  * Saves a file the user names in the system dialog (desktop) or downloads it
@@ -58,6 +59,6 @@ export async function printHtml(html: string, title: string) {
 
 /** Safe file name from a title. */
 export function fileName(title: string, ext: string) {
-  const base = title.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Без названия';
+  const base = title.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || tr('Без названия');
   return `${base}.${ext}`;
 }

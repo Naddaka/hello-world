@@ -4,6 +4,7 @@ import { IconSparkle } from '../ui/icons';
 import { Markdown } from './MarkdownView';
 import { AiError, ask, estimate, roughTokens, toAiError, type AiAnswer, type AiHooks, type AiRequest } from './run';
 import { modelInfo, money, openAiSettings, refreshKeys, setAiSettings, useAiSettings } from './settings';
+import { tr } from '../i18n';
 
 /**
  * One AI action from start to finish: say what will be sent (and roughly what
@@ -126,46 +127,46 @@ function Job({ job }: { job: AiJob<any> }) {
       <div className={`modal panel ai-dialog${job.wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-labelledby="ai-title" onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape' && !busy) close(); }}>
         <header className="modal-head">
           <h2 id="ai-title"><IconSparkle size={17} /> {job.title}</h2>
-          <button type="button" className="ibtn" aria-label="Закрыть" onClick={close}>✕</button>
+          <button type="button" className="ibtn" aria-label={tr("Закрыть")} onClick={close}>✕</button>
         </header>
 
-        {phase.kind === 'checking' && <div className="modal-body"><p className="ai-wait">Готовлю запрос…</p></div>}
+        {phase.kind === 'checking' && <div className="modal-body"><p className="ai-wait">{tr("Готовлю запрос…")}</p></div>}
 
         {phase.kind === 'no-key' && (
           <div className="modal-body">
-            <p>Чтобы пользоваться ИИ, нужен ключ API Anthropic (Claude). Он хранится в связке ключей macOS и никуда, кроме Anthropic, не отправляется.</p>
+            <p>{tr("Чтобы пользоваться ИИ, нужен ключ API Anthropic (Claude). Он хранится в связке ключей macOS и никуда, кроме Anthropic, не отправляется.")}</p>
             <footer className="modal-foot">
-              <button type="button" className="ibtn wide" onClick={close}>Не сейчас</button>
-              <button type="button" className="btn-accent" autoFocus onClick={openAiSettings}>Настройки ИИ…</button>
+              <button type="button" className="ibtn wide" onClick={close}>{tr("Не сейчас")}</button>
+              <button type="button" className="btn-accent" autoFocus onClick={openAiSettings}>{tr("Настройки ИИ…")}</button>
             </footer>
           </div>
         )}
 
         {phase.kind === 'confirm' && (
           <div className="modal-body">
-            <p>В Anthropic (Claude) будет отправлено: <b>{job.sends}</b>. Больше ничего из приложения не уходит.</p>
+            <p>{tr("В Anthropic (Claude) будет отправлено:")} <b>{job.sends}</b>{tr(". Больше ничего из приложения не уходит.")}</p>
             {phase.tokens !== null && phase.cost !== null && (
               <p className="ai-price">
-                Объём: {job.approxTokens ? 'около ' : ''}{phase.tokens.toLocaleString('ru-RU')} токенов. Чтение обойдётся {money(phase.cost)}, плюс ответ. Модель: {modelInfo(model).label}.
+                {tr('Объём: {p0}{p1} токенов. Чтение обойдётся {p2}, плюс ответ. Модель: {p3}', { p0: job.approxTokens ? tr('около ') : '', p1: phase.tokens.toLocaleString('ru-RU'), p2: money(phase.cost), p3: modelInfo(model).label })}
               </p>
             )}
-            <p className="side-hint" style={{ padding: 0 }}>Ответ появится как предложение — в приложении ничего не изменится, пока вы его не примете.</p>
+            <p className="side-hint" style={{ padding: 0 }}>{tr("Ответ появится как предложение — в приложении ничего не изменится, пока вы его не примете.")}</p>
             <footer className="modal-foot">
-              <button type="button" className="ibtn wide" onClick={close}>Отмена</button>
-              <button type="button" className="btn-accent" autoFocus onClick={() => void start()}>Отправить</button>
+              <button type="button" className="ibtn wide" onClick={close}>{tr("Отмена")}</button>
+              <button type="button" className="btn-accent" autoFocus onClick={() => void start()}>{tr("Отправить")}</button>
             </footer>
           </div>
         )}
 
         {phase.kind === 'running' && (
           <div className="modal-body">
-            <p className="ai-sends">Отправлено: {job.sends}</p>
+            <p className="ai-sends">{tr('Отправлено: {p0}', { p0: job.sends })}</p>
             {status && <p className="ai-status">{status}</p>}
-            {!text && <p className="ai-wait">{thinking ? 'Думает…' : 'Жду ответа…'}</p>}
+            {!text && <p className="ai-wait">{thinking ? 'Думает…' : tr('Жду ответа…')}</p>}
             {!text && thinking && <p className="ai-thinking">{thinking.slice(-320)}</p>}
-            {text && (job.request.schema ? <p className="ai-wait">Пишет ответ… {text.length.toLocaleString('ru-RU')} знаков</p> : <Markdown text={text} className="ai-stream" />)}
+            {text && (job.request.schema ? <p className="ai-wait">{tr('Пишет ответ… {p0} знаков', { p0: text.length.toLocaleString('ru-RU') })}</p> : <Markdown text={text} className="ai-stream" />)}
             <footer className="modal-foot">
-              <button type="button" className="ibtn wide" onClick={close}>Остановить</button>
+              <button type="button" className="ibtn wide" onClick={close}>{tr("Остановить")}</button>
             </footer>
           </div>
         )}
@@ -175,8 +176,8 @@ function Job({ job }: { job: AiJob<any> }) {
             <Result answer={phase.answer} close={close} retry={() => void start()} />
             <p className="ai-meta">
               {modelInfo(phase.answer.model).id === phase.answer.model ? modelInfo(phase.answer.model).label : phase.answer.model}
-              {phase.answer.usedFallback ? ' (запасная модель: основная отказалась)' : ''} · {money(phase.answer.cost)}
-              {phase.answer.truncated ? ' · ответ обрезан по длине' : ''}
+              {phase.answer.usedFallback ? tr(' (запасная модель: основная отказалась)') : ''} · {money(phase.answer.cost)}
+              {phase.answer.truncated ? tr(' · ответ обрезан по длине') : ''}
             </p>
           </div>
         )}
@@ -185,9 +186,9 @@ function Job({ job }: { job: AiJob<any> }) {
           <div className="modal-body">
             <p className="mn-warn" role="alert">{phase.error.message}</p>
             <footer className="modal-foot">
-              <button type="button" className="ibtn wide" onClick={close}>Закрыть</button>
-              {phase.error.kind === 'auth' && <button type="button" className="ibtn wide" onClick={openAiSettings}>Настройки ИИ…</button>}
-              <button type="button" className="btn-accent" onClick={() => void prepare()}>Повторить</button>
+              <button type="button" className="ibtn wide" onClick={close}>{tr("Закрыть")}</button>
+              {phase.error.kind === 'auth' && <button type="button" className="ibtn wide" onClick={openAiSettings}>{tr("Настройки ИИ…")}</button>}
+              <button type="button" className="btn-accent" onClick={() => void prepare()}>{tr("Повторить")}</button>
             </footer>
           </div>
         )}

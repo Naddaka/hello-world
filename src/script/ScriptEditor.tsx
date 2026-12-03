@@ -17,8 +17,9 @@ import { KIND_LABELS, KIND_ORDER, NEXT_ON_ENTER, TAB_NEXT, blocksToDoc, currentL
 import { CATEGORIES, addItem, itemSceneCounts, renameItem } from './breakdown';
 import { makeBreakdownTable, makeStoryboard } from './storyboard';
 import { ScriptAiMenu } from '../ai/ScriptAi';
+import { tr } from '../i18n';
 
-export function newScriptFields(blocks?: ScriptBlock[], titlePage?: ScriptTitlePage, title = 'Новый сценарий') {
+export function newScriptFields(blocks?: ScriptBlock[], titlePage?: ScriptTitlePage, title = tr('Новый сценарий')) {
   return {
     type: 'SCRIPT' as const,
     title,
@@ -39,7 +40,7 @@ export const isScriptFileName = (name: string) => /\.(fountain|spmd|fdx)$/i.test
 const pagesLabel = (n: number) => {
   const m10 = n % 10;
   const m100 = n % 100;
-  return `${n} ${m10 === 1 && m100 !== 11 ? 'страница' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'страницы' : 'страниц'}`;
+  return tr('{p0} {p1}', { p0: n, p1: m10 === 1 && m100 !== 11 ? 'страница' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'страницы' : tr('страниц') });
 };
 
 /** Board tile of a screenplay. */
@@ -53,7 +54,7 @@ export function ScriptTile({ element, selected }: { element: ScriptElement; sele
       </div>
       <TileTitle text={element.title} />
       <div className="tile-meta">
-        {pagesLabel(stats.pages)} · {stats.scenes.length} сц.
+        {pagesLabel(stats.pages)} · {tr('{p0} сц.', { p0: stats.scenes.length })}
       </div>
     </div>
   );
@@ -78,14 +79,14 @@ export function scenesToBoard(script: ScriptElement): string | null {
   const ops: Op[] = [
     {
       kind: 'create',
-      element: { id: columnId, type: 'COLUMN', parentId, section: 'CANVAS', x: spot.x, y: spot.y, z: script.z + 1, width: DEFAULT_WIDTH.COLUMN, title: `Сцены · ${script.title}`, collapsed: false, createdAt: now, updatedAt: now },
+      element: { id: columnId, type: 'COLUMN', parentId, section: 'CANVAS', x: spot.x, y: spot.y, z: script.z + 1, width: DEFAULT_WIDTH.COLUMN, title: tr('Сцены · {p0}', { p0: script.title }), collapsed: false, createdAt: now, updatedAt: now },
     },
   ];
   stats.scenes.forEach((scene, i) => {
     const next = stats.scenes[i + 1]?.block ?? script.blocks.length;
     const action = script.blocks.slice(scene.block + 1, next).find((b) => b.type === 'action' && b.text.trim())?.text ?? '';
     const summary = action.length > 220 ? `${action.slice(0, 217)}…` : action;
-    const meta = [`${eighthsLabel(scene.eighths)} стр.`, ...(scene.characters.length ? [scene.characters.join(', ')] : [])].join(' · ');
+    const meta = [tr('{p0} стр.', { p0: eighthsLabel(scene.eighths) }), ...(scene.characters.length ? [scene.characters.join(', ')] : [])].join(' · ');
     ops.push({
       kind: 'create',
       element: {
@@ -128,9 +129,9 @@ interface Suggest {
   y: number;
 }
 
-const PREFIXES = { ru: ['ИНТ. ', 'НАТ. ', 'ИНТ./НАТ. '], en: ['INT. ', 'EXT. ', 'INT./EXT. '] };
-const TIMES = { ru: ['ДЕНЬ', 'НОЧЬ', 'УТРО', 'ВЕЧЕР', 'РАССВЕТ', 'СУМЕРКИ', 'ПОЗЖЕ', 'НЕПРЕРЫВНО'], en: ['DAY', 'NIGHT', 'MORNING', 'EVENING', 'DAWN', 'DUSK', 'LATER', 'CONTINUOUS'] };
-const TRANSITIONS = { ru: ['СМЕНА ПЛАНА:', 'ЗТМ.', 'ИЗ ЗТМ:', 'ПЕРЕХОД:', 'НАПЛЫВ:'], en: ['CUT TO:', 'FADE OUT.', 'FADE IN:', 'DISSOLVE TO:', 'SMASH CUT TO:', 'MATCH CUT TO:'] };
+const PREFIXES = { ru: [tr('ИНТ. '), tr('НАТ. '), tr('ИНТ./НАТ. ')], en: ['INT. ', 'EXT. ', 'INT./EXT. '] };
+const TIMES = { ru: [tr('ДЕНЬ'), tr('НОЧЬ'), tr('УТРО'), tr('ВЕЧЕР'), tr('РАССВЕТ'), tr('СУМЕРКИ'), tr('ПОЗЖЕ'), tr('НЕПРЕРЫВНО')], en: ['DAY', 'NIGHT', 'MORNING', 'EVENING', 'DAWN', 'DUSK', 'LATER', 'CONTINUOUS'] };
+const TRANSITIONS = { ru: [tr('СМЕНА ПЛАНА:'), tr('ЗТМ.'), tr('ИЗ ЗТМ:'), tr('ПЕРЕХОД:'), tr('НАПЛЫВ:')], en: ['CUT TO:', 'FADE OUT.', 'FADE IN:', 'DISSOLVE TO:', 'SMASH CUT TO:', 'MATCH CUT TO:'] };
 
 const upper = (s: string) => s.toLocaleUpperCase('ru-RU');
 
@@ -230,7 +231,7 @@ function ScriptEditorView({ element }: { element: ScriptElement }) {
       content: blocksToDoc(element.blocks),
       immediatelyRender: true,
       editorProps: {
-        attributes: { class: 'sp-rt', 'aria-label': 'Текст сценария', spellcheck: 'true' },
+        attributes: { class: 'sp-rt', 'aria-label': tr('Текст сценария'), spellcheck: 'true' },
         handleKeyDown: (view, event) => {
           const s = suggestRef.current;
           if (!s) return false;
@@ -361,14 +362,14 @@ function ScriptEditorView({ element }: { element: ScriptElement }) {
     try {
       const parsed = parseScriptFile(file.name, await file.text());
       const hasText = blocks.some((b) => b.text.trim());
-      if (hasText && !(await confirmDialog({ title: 'Заменить текст сценария?', message: `Текущий текст будет заменён содержимым «${file.name}». Вернуть его можно через ⌘Z после закрытия редактора.`, confirm: 'Заменить', danger: true }))) return;
+      if (hasText && !(await confirmDialog({ title: tr('Заменить текст сценария?'), message: tr('Текущий текст будет заменён содержимым «{p0}». Вернуть его можно через ⌘Z после закрытия редактора.', { p0: file.name }), confirm: tr('Заменить'), danger: true }))) return;
       editor.commands.setContent(blocksToDoc(parsed.blocks), { emitUpdate: true });
       const titlePage = { ...latest.current.titlePage, ...Object.fromEntries(Object.entries(parsed.titlePage).filter(([, v]) => v)) } as ScriptTitlePage;
       const name = parsed.titlePage.title || title;
       setTitle(name);
       save({ titlePage, title: name, blocks: parsed.blocks }, true);
     } catch (error) {
-      actions.showToast(error instanceof Error ? error.message : 'Не удалось прочитать файл');
+      actions.showToast(error instanceof Error ? error.message : tr('Не удалось прочитать файл'));
     }
   };
 
@@ -378,33 +379,33 @@ function ScriptEditorView({ element }: { element: ScriptElement }) {
     try {
       await exportScript(current(), fmt);
     } catch (error) {
-      actions.showToast(error instanceof Error ? error.message : 'Не удалось экспортировать');
+      actions.showToast(error instanceof Error ? error.message : tr('Не удалось экспортировать'));
     }
   };
 
   /** Puts something built from the script on its board, after closing the editor (so undo removes just that). */
   const toBoard = (kind: 'scenes' | 'storyboard' | 'breakdown') => {
     setMenu(null);
-    if (!stats.scenes.length) return actions.showToast('В сценарии пока нет сцен');
+    if (!stats.scenes.length) return actions.showToast(tr('В сценарии пока нет сцен'));
     save({}, true);
     const snapshot = current();
     close();
     setTimeout(() => {
       const id = kind === 'scenes' ? scenesToBoard(snapshot) : kind === 'storyboard' ? makeStoryboard(snapshot) : makeBreakdownTable(snapshot);
       if (id) actions.select([id]);
-      actions.showToast(kind === 'scenes' ? `Сцены разложены на доске: ${stats.scenes.length}` : kind === 'storyboard' ? 'Раскадровка создана — откройте доску рядом со сценарием' : 'Таблица разбора добавлена на доску');
+      actions.showToast(kind === 'scenes' ? tr('Сцены разложены на доске: {p0}', { p0: stats.scenes.length }) : kind === 'storyboard' ? 'Раскадровка создана — откройте доску рядом со сценарием' : tr('Таблица разбора добавлена на доску'));
     }, 0);
   };
 
   return (
-    <div className="doc-overlay sp-overlay" role="dialog" aria-label={`Сценарий ${title}`} onKeyDown={(e) => e.key !== 'Escape' && e.stopPropagation()}>
+    <div className="doc-overlay sp-overlay" role="dialog" aria-label={tr('Сценарий {p0}', { p0: title })} onKeyDown={(e) => e.key !== 'Escape' && e.stopPropagation()}>
       <style>{FORMAT_CSS}</style>
       <header className="doc-head sp-head" data-tauri-drag-region>
         <button type="button" className="link-btn" onClick={close}>
-          ← К доске
+          {tr("← К доске")}
         </button>
         <label className="sr-only" htmlFor="sp-title">
-          Название сценария
+          {tr("Название сценария")}
         </label>
         <input
           id="sp-title"
@@ -422,11 +423,11 @@ function ScriptEditorView({ element }: { element: ScriptElement }) {
           }}
         />
         <span className="doc-count" aria-live="polite">
-          {pagesLabel(stats.pages)} · ≈{stats.minutes} мин · {stats.scenes.length} сц.
+          {pagesLabel(stats.pages)} · ≈{stats.minutes} {tr('мин')} · {tr('{p0} сц.', { p0: stats.scenes.length })}
         </span>
         <select
           className="sp-select"
-          aria-label="Формат страницы"
+          aria-label={tr("Формат страницы")}
           value={format}
           onChange={(e) => {
             const fmt = e.target.value as ScriptFormat;
@@ -445,13 +446,13 @@ function ScriptEditorView({ element }: { element: ScriptElement }) {
             checked={live?.sceneNumbers ?? element.sceneNumbers}
             onChange={(e) => save({ sceneNumbers: e.target.checked }, true)}
           />
-          Номера сцен
+          {tr("Номера сцен")}
         </label>
         <button type="button" className="ibtn wide" onClick={() => setTitleOpen(true)}>
-          Титульный лист
+          {tr("Титульный лист")}
         </button>
-        <button type="button" className="ibtn wide" title="Открыть Fountain или Final Draft (.fdx)" onClick={() => fileInput.current?.click()}>
-          Открыть…
+        <button type="button" className="ibtn wide" title={tr("Открыть Fountain или Final Draft (.fdx)")} onClick={() => fileInput.current?.click()}>
+          {tr("Открыть…")}
         </button>
         <input ref={fileInput} type="file" accept=".fountain,.spmd,.fdx,.txt" hidden onChange={(e) => void importFile(e.target.files?.[0])} />
         <ScriptAiMenu
@@ -469,15 +470,15 @@ function ScriptEditorView({ element }: { element: ScriptElement }) {
         />
         <div style={{ position: 'relative' }}>
           <button type="button" className="ibtn wide" aria-expanded={menu === 'board'} onClick={() => setMenu(menu ? null : 'board')}>
-            На доску ▾
+            {tr("На доску ▾")}
           </button>
           {menu === 'board' && (
             <div className="popover panel" style={{ left: 'auto', right: 0, width: 280 }} role="menu">
               {(
                 [
-                  ['scenes', 'Сцены карточками', 'Колонка: заголовок, начало действия, объём, персонажи'],
-                  ['storyboard', 'Раскадровка', 'Доска с рядом кадров для каждой сцены'],
-                  ['breakdown', 'Разбор по сценам (таблица)', 'Режим, объект, время, объём, персонажи и элементы разбора'],
+                  ['scenes', tr('Сцены карточками'), tr('Колонка: заголовок, начало действия, объём, персонажи')],
+                  ['storyboard', tr('Раскадровка'), tr('Доска с рядом кадров для каждой сцены')],
+                  ['breakdown', tr('Разбор по сценам (таблица)'), tr('Режим, объект, время, объём, персонажи и элементы разбора')],
                 ] as const
               ).map(([kind, label, hint]) => (
                 <button key={kind} type="button" role="menuitem" className="menu-item menu-item-2" onClick={() => toBoard(kind)}>
@@ -490,17 +491,17 @@ function ScriptEditorView({ element }: { element: ScriptElement }) {
         </div>
         <div style={{ position: 'relative' }}>
           <button type="button" className="btn-accent" aria-expanded={menu === 'export'} onClick={() => setMenu(menu ? null : 'export')}>
-            Экспорт
+            {tr("Экспорт")}
           </button>
           {menu === 'export' && (
             <div className="popover panel" style={{ left: 'auto', right: 0 }} role="menu">
               {(
                 [
-                  ['pdf', 'PDF (печать)'],
+                  ['pdf', tr('PDF (печать)')],
                   ['fdx', 'Final Draft (.fdx)'],
                   ['fountain', 'Fountain'],
                   ['doc', 'Word'],
-                  ['txt', 'Обычный текст'],
+                  ['txt', tr('Обычный текст')],
                 ] as const
               ).map(([fmt, label]) => (
                 <button key={fmt} type="button" role="menuitem" className="menu-item" onClick={() => void runExport(fmt)}>
@@ -512,16 +513,16 @@ function ScriptEditorView({ element }: { element: ScriptElement }) {
         </div>
       </header>
       <div className="sp-body">
-        <aside className="sp-side" aria-label="Навигатор">
+        <aside className="sp-side" aria-label={tr("Навигатор")}>
           <div className="sp-tabs" role="tablist">
             <button type="button" role="tab" aria-selected={side === 'scenes'} className={side === 'scenes' ? 'on' : ''} onClick={() => setSide('scenes')}>
-              Сцены
+              {tr("Сцены")}
             </button>
             <button type="button" role="tab" aria-selected={side === 'characters'} className={side === 'characters' ? 'on' : ''} onClick={() => setSide('characters')}>
-              Персонажи
+              {tr("Персонажи")}
             </button>
             <button type="button" role="tab" aria-selected={side === 'breakdown'} className={side === 'breakdown' ? 'on' : ''} onClick={() => setSide('breakdown')}>
-              Разбор
+              {tr("Разбор")}
             </button>
           </div>
           {side === 'breakdown' ? (
@@ -534,17 +535,17 @@ function ScriptEditorView({ element }: { element: ScriptElement }) {
                   setNewItem('');
                 }}
               >
-                <select aria-label="Категория" value={category} onChange={(e) => setCategory(e.target.value as BreakdownCategory)}>
+                <select aria-label={tr("Категория")} value={category} onChange={(e) => setCategory(e.target.value as BreakdownCategory)}>
                   {CATEGORIES.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.label}
                     </option>
                   ))}
                 </select>
-                <input aria-label="Новый элемент разбора" placeholder="Например, револьвер" value={newItem} onChange={(e) => setNewItem(e.target.value)} />
+                <input aria-label={tr("Новый элемент разбора")} placeholder={tr("Например, револьвер")} value={newItem} onChange={(e) => setNewItem(e.target.value)} />
               </form>
               <p className="side-hint" style={{ padding: '0 0 8px' }}>
-                Или выделите слово в тексте и нажмите «В разбор» внизу. Элемент находится во всех сценах, в любой форме слова.
+                {tr("Или выделите слово в тексте и нажмите «В разбор» внизу. Элемент находится во всех сценах, в любой форме слова.")}
               </p>
               {CATEGORIES.filter((c) => breakdown.some((i) => i.category === c.id)).map((c) => (
                 <section key={c.id} className="sp-bd-cat">
@@ -559,8 +560,8 @@ function ScriptEditorView({ element }: { element: ScriptElement }) {
                           <input
                             key={`${i.id}:${i.name}`}
                             className="sp-bd-name"
-                            aria-label={`Название «${i.name}»`}
-                            title="Можно переименовать, например в начальную форму слова"
+                            aria-label={tr('Название «{p0}»', { p0: i.name })}
+                            title={tr("Можно переименовать, например в начальную форму слова")}
                             defaultValue={i.name}
                             onBlur={(e) => e.target.value.trim() !== i.name && setBreakdown(renameItem(breakdown, i.id, e.target.value))}
                             onKeyDown={(e) => {
@@ -578,8 +579,8 @@ function ScriptEditorView({ element }: { element: ScriptElement }) {
                               }
                             }}
                           />
-                          <span className="sp-bd-count">{counts.get(i.name) ?? 0} сц.</span>
-                          <button type="button" className="ibtn sp-bd-del" aria-label={`Убрать «${i.name}» из разбора`} onClick={() => setBreakdown(breakdown.filter((x) => x.id !== i.id))}>
+                          <span className="sp-bd-count">{tr('{p0} сц.', { p0: counts.get(i.name) ?? 0 })}</span>
+                          <button type="button" className="ibtn sp-bd-del" aria-label={tr('Убрать «{p0}» из разбора', { p0: i.name })} onClick={() => setBreakdown(breakdown.filter((x) => x.id !== i.id))}>
                             ✕
                           </button>
                         </li>
@@ -587,7 +588,7 @@ function ScriptEditorView({ element }: { element: ScriptElement }) {
                   </ul>
                 </section>
               ))}
-              {!breakdown.length && <p className="col-empty">Разбор пуст</p>}
+              {!breakdown.length && <p className="col-empty">{tr("Разбор пуст")}</p>}
             </div>
           ) : side === 'scenes' ? (
             <ol className="sp-scenes">
@@ -595,14 +596,14 @@ function ScriptEditorView({ element }: { element: ScriptElement }) {
                 <li key={s.block}>
                   <button type="button" onClick={() => goToBlock(s.block)}>
                     <span className="sp-scene-no">{s.number}</span>
-                    <span className="sp-scene-h">{s.heading || 'Без заголовка'}</span>
+                    <span className="sp-scene-h">{s.heading || tr('Без заголовка')}</span>
                     <span className="sp-scene-meta">
-                      стр. {s.page} · {eighthsLabel(s.eighths)}
+                      {tr('стр. {p0}', { p0: s.page })} · {eighthsLabel(s.eighths)}
                     </span>
                   </button>
                 </li>
               ))}
-              {!stats.scenes.length && <li className="col-empty">Сцен пока нет</li>}
+              {!stats.scenes.length && <li className="col-empty">{tr("Сцен пока нет")}</li>}
             </ol>
           ) : (
             <div className="sp-chars">
@@ -611,16 +612,16 @@ function ScriptEditorView({ element }: { element: ScriptElement }) {
                   {stats.characters.map((c) => (
                     <tr key={c.name}>
                       <td>{c.name}</td>
-                      <td title="Реплик">{c.speeches}</td>
-                      <td title="Сцен">{c.scenes} сц.</td>
+                      <td title={tr("Реплик")}>{c.speeches}</td>
+                      <td title={tr("Сцен")}>{c.scenes} сц.</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              {!stats.characters.length && <p className="col-empty">Персонажей пока нет</p>}
+              {!stats.characters.length && <p className="col-empty">{tr("Персонажей пока нет")}</p>}
               {stats.locations.length > 0 && (
                 <>
-                  <h3>Локации</h3>
+                  <h3>{tr("Локации")}</h3>
                   <ul>
                     {stats.locations.map((l) => (
                       <li key={l}>{l}</li>
@@ -639,7 +640,7 @@ function ScriptEditorView({ element }: { element: ScriptElement }) {
       </div>
       <footer className="sp-foot">
         <label className="sp-kind">
-          <span className="sr-only">Элемент</span>
+          <span className="sr-only">{tr("Элемент")}</span>
           <select
             value={kind}
             onChange={(e) => {
@@ -660,7 +661,7 @@ function ScriptEditorView({ element }: { element: ScriptElement }) {
         </span>
         {selText && (
           <span className="sp-bd-quick">
-            <select aria-label="Категория разбора" value={category} onChange={(e) => setCategory(e.target.value as BreakdownCategory)}>
+            <select aria-label={tr("Категория разбора")} value={category} onChange={(e) => setCategory(e.target.value as BreakdownCategory)}>
               {CATEGORIES.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.label}
@@ -668,13 +669,13 @@ function ScriptEditorView({ element }: { element: ScriptElement }) {
               ))}
             </select>
             <button type="button" className="btn-accent" onMouseDown={(e) => e.preventDefault()} onClick={() => addToBreakdown(selText, category)}>
-              В разбор: «{selText.length > 24 ? `${selText.slice(0, 24)}…` : selText}»
+              {tr('В разбор: «{p0}»', { p0: selText.length > 24 ? `${selText.slice(0, 24)}…` : selText })}
             </button>
           </span>
         )}
         {kind === 'character' && editor && (
           <button type="button" className="link-btn" onClick={() => (toggleDual(editor), editor.view.focus())}>
-            {currentLine(editor).node.attrs.dual ? 'Убрать двойной диалог' : 'Двойной диалог (рядом с предыдущей репликой)'}
+            {currentLine(editor).node.attrs.dual ? 'Убрать двойной диалог' : tr('Двойной диалог (рядом с предыдущей репликой)')}
           </button>
         )}
       </footer>
@@ -724,26 +725,26 @@ function TitlePageDialog({ value, fallbackTitle, onSave, onClose }: { value: Scr
   );
   return (
     <div className="modal-backdrop" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal panel" role="dialog" aria-modal="true" aria-label="Титульный лист">
+      <div className="modal panel" role="dialog" aria-modal="true" aria-label={tr("Титульный лист")}>
         <header className="modal-head">
-          <h2>Титульный лист</h2>
-          <button type="button" className="ibtn" aria-label="Закрыть" onClick={onClose}>
+          <h2>{tr("Титульный лист")}</h2>
+          <button type="button" className="ibtn" aria-label={tr("Закрыть")} onClick={onClose}>
             ✕
           </button>
         </header>
         <div className="modal-body">
-          {field('title', 'Название')}
-          {field('credit', 'Строка авторства (например, «Автор сценария»)')}
-          {field('authors', 'Авторы')}
-          {field('source', 'Основано на')}
-          {field('draftDate', 'Дата или версия черновика')}
-          {field('contact', 'Контакты', true)}
+          {field('title', tr('Название'))}
+          {field('credit', tr('Строка авторства (например, «Автор сценария»)'))}
+          {field('authors', tr('Авторы'))}
+          {field('source', tr('Основано на'))}
+          {field('draftDate', tr('Дата или версия черновика'))}
+          {field('contact', tr('Контакты'), true)}
           <footer className="modal-foot">
             <button type="button" className="ibtn wide" onClick={onClose}>
-              Отмена
+              {tr("Отмена")}
             </button>
             <button type="button" className="btn-accent" onClick={() => onSave(tp)}>
-              Сохранить
+              {tr("Сохранить")}
             </button>
           </footer>
         </div>

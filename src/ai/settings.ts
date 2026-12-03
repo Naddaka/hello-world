@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { keyStatus, type KeyStatus } from './transport';
+import { tr } from '../i18n';
 
 /**
  * AI settings kept on this device: which Claude model answers, how thorough it
@@ -20,10 +21,10 @@ export interface ModelInfo {
 }
 
 export const MODELS: ModelInfo[] = [
-  { id: 'claude-opus-5-5', label: 'Claude Opus 5.5', hint: 'Сильная и недорогая — подходит для всего', input: 4, output: 20, fallback: true },
-  { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', hint: 'Быстрее и вдвое дешевле', input: 2, output: 10, fallback: true },
-  { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', hint: 'Самая быстрая и дешёвая — для простых задач', input: 0.1, output: 0.5, fallback: false },
-  { id: 'claude-fable-5-2', label: 'Claude Fable 5.2', hint: 'Самая сильная и самая дорогая', input: 8, output: 40, fallback: true },
+  { id: 'claude-opus-5-5', label: 'Claude Opus 5.5', hint: tr('Сильная и недорогая — подходит для всего'), input: 4, output: 20, fallback: true },
+  { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', hint: tr('Быстрее и вдвое дешевле'), input: 2, output: 10, fallback: true },
+  { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', hint: tr('Самая быстрая и дешёвая — для простых задач'), input: 0.1, output: 0.5, fallback: false },
+  { id: 'claude-fable-5-2', label: 'Claude Fable 5.2', hint: tr('Самая сильная и самая дорогая'), input: 8, output: 40, fallback: true },
 ];
 
 export const DEFAULT_MODEL = 'claude-opus-5-5';
@@ -32,9 +33,9 @@ export const DEFAULT_IMAGE_MODEL = 'gpt-image-2.5-sunburst';
 export const modelInfo = (id: string): ModelInfo => MODELS.find((m) => m.id === id) ?? MODELS[0];
 
 export const EFFORTS: { id: Effort; label: string; hint: string }[] = [
-  { id: 'low', label: 'Быстро', hint: 'короче думает, дешевле' },
-  { id: 'medium', label: 'Обычно', hint: 'баланс качества и цены' },
-  { id: 'high', label: 'Тщательно', hint: 'дольше думает, дороже' },
+  { id: 'low', label: tr('Быстро'), hint: tr('короче думает, дешевле') },
+  { id: 'medium', label: tr('Обычно'), hint: tr('баланс качества и цены') },
+  { id: 'high', label: tr('Тщательно'), hint: tr('дольше думает, дороже') },
 ];
 
 interface Stored {
@@ -113,7 +114,7 @@ export function costOf(model: string, usage: Usage): number {
 
 /** "≈ $0.03", "меньше цента". */
 export function money(dollars: number): string {
-  if (dollars < 0.005) return 'меньше цента';
+  if (dollars < 0.005) return tr('меньше цента');
   if (dollars < 1) return `≈ $${dollars.toFixed(2)}`;
   return `≈ $${dollars.toFixed(dollars < 10 ? 2 : 1)}`;
 }

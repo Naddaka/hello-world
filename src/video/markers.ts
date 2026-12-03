@@ -1,4 +1,5 @@
 import type { MarkerColor, VideoMarker } from '../model/types';
+import { tr } from '../i18n';
 
 /**
  * Timecodes and marker exports for editing software: DaVinci Resolve (EDL),
@@ -228,9 +229,9 @@ export function youtubeChapterProblems(markers: VideoMarker[], duration: number)
     .split('\n')
     .map((line) => line.split(' ')[0].split(':').reduce((acc, part) => acc * 60 + Number(part), 0));
   const problems: string[] = [];
-  if (times.length < 3) problems.push(`нужно хотя бы 3 главы, а получилось ${times.length}`);
+  if (times.length < 3) problems.push(tr('нужно хотя бы 3 главы, а получилось {p0}', { p0: times.length }));
   const ends = [...times.slice(1), duration || Infinity];
   const short = times.filter((t, i) => ends[i] - t < 10).length;
-  if (short) problems.push(`короче 10 секунд глав: ${short}`);
+  if (short) problems.push(tr('короче 10 секунд глав: {p0}', { p0: short }));
   return problems;
 }

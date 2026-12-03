@@ -6,6 +6,7 @@ import { openMenu, type MenuEntry } from '../ui/ContextMenu';
 import { shortcutKey } from '../ui/keys';
 import { cardStyle } from '../ui/colors';
 import { CustomColors } from '../ui/CustomColor';
+import { tr } from '../i18n';
 
 const num = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 10 });
 const money = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 2 });
@@ -13,13 +14,13 @@ const pct = new Intl.NumberFormat('ru-RU', { style: 'percent', maximumFractionDi
 const date = new Intl.DateTimeFormat('ru-RU');
 
 export const KINDS: { kind: CellKind; label: string }[] = [
-  { kind: 'auto', label: 'Авто' },
-  { kind: 'number', label: 'Число' },
-  { kind: 'currency', label: 'Валюта' },
-  { kind: 'percent', label: 'Процент' },
-  { kind: 'checkbox', label: 'Чекбокс' },
-  { kind: 'text', label: 'Текст' },
-  { kind: 'date', label: 'Дата' },
+  { kind: 'auto', label: tr('Авто') },
+  { kind: 'number', label: tr('Число') },
+  { kind: 'currency', label: tr('Валюта') },
+  { kind: 'percent', label: tr('Процент') },
+  { kind: 'checkbox', label: tr('Чекбокс') },
+  { kind: 'text', label: tr('Текст') },
+  { kind: 'date', label: tr('Дата') },
 ];
 
 const FILLS: CardColor[] = ['default', 'yellow', 'green', 'blue', 'purple', 'pink', 'orange'];
@@ -267,16 +268,16 @@ function TableGrid({ element, editing }: { element: TableElement; editing: boole
     const items: MenuEntry[] =
       kind === 'row'
         ? [
-            { label: 'Строка выше', run: () => save(insertRow(t, index)) },
-            { label: 'Строка ниже', hint: '⌥↓', run: () => save(insertRow(t, index + 1)) },
+            { label: tr('Строка выше'), run: () => save(insertRow(t, index)) },
+            { label: tr('Строка ниже'), hint: '⌥↓', run: () => save(insertRow(t, index + 1)) },
             'sep',
-            { label: 'Удалить строку', danger: true, disabled: rows <= 1, run: () => save(deleteRow(t, index)) },
+            { label: tr('Удалить строку'), danger: true, disabled: rows <= 1, run: () => save(deleteRow(t, index)) },
           ]
         : [
-            { label: 'Колонка слева', run: () => save(insertCol(t, index)) },
-            { label: 'Колонка справа', hint: '⌥→', run: () => save(insertCol(t, index + 1)) },
+            { label: tr('Колонка слева'), run: () => save(insertCol(t, index)) },
+            { label: tr('Колонка справа'), hint: '⌥→', run: () => save(insertCol(t, index + 1)) },
             'sep',
-            { label: 'Удалить колонку', danger: true, disabled: cols <= 1, run: () => save(deleteCol(t, index)) },
+            { label: tr('Удалить колонку'), danger: true, disabled: cols <= 1, run: () => save(deleteCol(t, index)) },
           ];
     openMenu(e.clientX, e.clientY, items);
   };
@@ -315,7 +316,7 @@ function TableGrid({ element, editing }: { element: TableElement; editing: boole
         <textarea
           ref={capture}
           className="zt-capture"
-          aria-label="Таблица: начните печатать, чтобы заполнить ячейку"
+          aria-label={tr("Таблица: начните печатать, чтобы заполнить ячейку")}
           onKeyDown={onKeyDown}
           onInput={onCaptureInput}
           onCompositionEnd={(e) => {
@@ -327,26 +328,26 @@ function TableGrid({ element, editing }: { element: TableElement; editing: boole
       )}
       {editing && (
         <div className="table-bar panel" onPointerDown={(e) => e.stopPropagation()}>
-          <select aria-label="Тип ячейки" value={fmt.kind ?? 'auto'} onChange={(e) => formatRange({ kind: e.target.value as CellKind })}>
+          <select aria-label={tr("Тип ячейки")} value={fmt.kind ?? 'auto'} onChange={(e) => formatRange({ kind: e.target.value as CellKind })}>
             {KINDS.map((k) => (
               <option key={k.kind} value={k.kind}>{k.label}</option>
             ))}
           </select>
           {(['left', 'center', 'right'] as const).map((a) => (
-            <button key={a} type="button" className={`fmt${fmt.align === a ? ' on' : ''}`} aria-label={{ left: 'Влево', center: 'По центру', right: 'Вправо' }[a]} onClick={() => formatRange({ align: a })}>
+            <button key={a} type="button" className={`fmt${fmt.align === a ? ' on' : ''}`} aria-label={{ left: tr('Влево'), center: tr('По центру'), right: tr('Вправо') }[a]} onClick={() => formatRange({ align: a })}>
               {{ left: '⇤', center: '↔', right: '⇥' }[a]}
             </button>
           ))}
-          <button type="button" className={`fmt${fmt.bold ? ' on' : ''}`} aria-label="Жирный (⌘B)" onClick={() => formatRange({ bold: !fmt.bold })} style={{ fontWeight: 800 }}>Ж</button>
+          <button type="button" className={`fmt${fmt.bold ? ' on' : ''}`} aria-label={tr("Жирный (⌘B)")} onClick={() => formatRange({ bold: !fmt.bold })} style={{ fontWeight: 800 }}>{tr("Ж")}</button>
           {FILLS.map((f) => (
-            <button key={f} type="button" className={`swatch small${(fmt.fill ?? 'default') === f ? ' on' : ''}`} aria-label={`Заливка ${f}`} style={{ background: `var(--card-${f})` }} onClick={() => formatRange({ fill: f })} />
+            <button key={f} type="button" className={`swatch small${(fmt.fill ?? 'default') === f ? ' on' : ''}`} aria-label={tr('Заливка {p0}', { p0: f })} style={{ background: `var(--card-${f})` }} onClick={() => formatRange({ fill: f })} />
           ))}
           <CustomColors value={fmt.fill} swatchClass="swatch small" onPick={(fill) => formatRange({ fill })} />
           <span className="fmt-sep" aria-hidden="true" />
-          <button type="button" className="fmt" onClick={() => save(insertRow(current.current, rows))}>+ строка</button>
-          <button type="button" className="fmt" onClick={() => save(insertCol(current.current, cols))}>+ колонка</button>
+          <button type="button" className="fmt" onClick={() => save(insertRow(current.current, rows))}>{tr("+ строка")}</button>
+          <button type="button" className="fmt" onClick={() => save(insertCol(current.current, cols))}>{tr("+ колонка")}</button>
           <label className="table-header-toggle">
-            <input type="checkbox" checked={element.header} onChange={() => actions.setLive(element.id, { header: !element.header })} /> Заголовок
+            <input type="checkbox" checked={element.header} onChange={() => actions.setLive(element.id, { header: !element.header })} /> {tr('Заголовок')}
           </label>
         </div>
       )}
@@ -398,7 +399,7 @@ function TableGrid({ element, editing }: { element: TableElement; editing: boole
                     {editing && c === 0 && <span className="zt-rowhead" onContextMenu={(e) => headerMenu(e, 'row', r)}>{r + 1}</span>}
                     {isActive && draft !== null ? (
                       <>
-                        <input className="zt-input" aria-label={`Ячейка ${colName(c)}${r + 1}`} autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={onKeyDown} onBlur={commitDraft} />
+                        <input className="zt-input" aria-label={tr('Ячейка {p0}{p1}', { p0: colName(c), p1: r + 1 })} autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={onKeyDown} onBlur={commitDraft} />
                         {suggestions.length > 0 && (
                           <ul className="zt-suggest panel">
                             {suggestions.map((name) => (
@@ -414,7 +415,7 @@ function TableGrid({ element, editing }: { element: TableElement; editing: boole
                         type="checkbox"
                         className="zt-check"
                         checked={shown.check}
-                        aria-label={`Ячейка ${colName(c)}${r + 1}`}
+                        aria-label={tr('Ячейка {p0}{p1}', { p0: colName(c), p1: r + 1 })}
                         onPointerDown={(e) => e.stopPropagation()}
                         onChange={() => {
                           const cells = current.current.cells.map((x) => x.slice());
@@ -432,7 +433,7 @@ function TableGrid({ element, editing }: { element: TableElement; editing: boole
           ))}
         </tbody>
       </table>
-      {editing && <div className="table-hint">= — формула · ⌥+стрелка — добавить строку/колонку · Shift+стрелки — выделить · Esc — готово</div>}
+      {editing && <div className="table-hint">{tr("= — формула · ⌥+стрелка — добавить строку/колонку · Shift+стрелки — выделить · Esc — готово")}</div>}
     </div>
   );
 }

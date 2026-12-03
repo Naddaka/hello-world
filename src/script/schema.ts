@@ -8,6 +8,7 @@ import type { BreakdownItem, ScriptBlock, ScriptBlockType } from '../model/types
 import { findItem } from './breakdown';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { looksLikeScene, looksLikeTransition } from './layout';
+import { tr } from '../i18n';
 
 /**
  * The screenplay editor: a document of lines, each one a paragraph kind
@@ -17,27 +18,27 @@ import { looksLikeScene, looksLikeTransition } from './layout';
  */
 
 export const KIND_LABELS: Record<ScriptBlockType, string> = {
-  scene: 'Заголовок сцены',
-  action: 'Действие',
-  character: 'Персонаж',
-  parenthetical: 'Ремарка',
-  dialogue: 'Реплика',
-  transition: 'Переход',
-  shot: 'План',
-  centered: 'По центру',
+  scene: tr('Заголовок сцены'),
+  action: tr('Действие'),
+  character: tr('Персонаж'),
+  parenthetical: tr('Ремарка'),
+  dialogue: tr('Реплика'),
+  transition: tr('Переход'),
+  shot: tr('План'),
+  centered: tr('По центру'),
 };
 
 export const KIND_ORDER: ScriptBlockType[] = ['scene', 'action', 'character', 'parenthetical', 'dialogue', 'transition', 'shot', 'centered'];
 
 const PLACEHOLDERS: Record<ScriptBlockType, string> = {
-  scene: 'ИНТ. МЕСТО — ДЕНЬ',
-  action: 'Действие…',
-  character: 'ИМЯ',
-  parenthetical: 'ремарка',
-  dialogue: 'Реплика…',
-  transition: 'СМЕНА ПЛАНА:',
-  shot: 'КРУПНО',
-  centered: 'Текст по центру',
+  scene: tr('ИНТ. МЕСТО — ДЕНЬ'),
+  action: tr('Действие…'),
+  character: tr('ИМЯ'),
+  parenthetical: tr('ремарка'),
+  dialogue: tr('Реплика…'),
+  transition: tr('СМЕНА ПЛАНА:'),
+  shot: tr('КРУПНО'),
+  centered: tr('Текст по центру'),
 };
 
 /** What Enter starts after each kind. */

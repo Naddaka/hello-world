@@ -1,6 +1,7 @@
 import type { MediaRef } from '../model/types';
 import { media } from '../storage/media';
 import type { AiImage } from './run';
+import { tr } from '../i18n';
 
 /** The long side pictures are scaled down to before they are sent: enough to read text, cheap in tokens. */
 export const MAX_SIDE = 1568;
@@ -14,7 +15,7 @@ const toBase64 = (blob: Blob) =>
   new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result).replace(/^data:[^,]*,/, ''));
-    reader.onerror = () => reject(new Error('Не удалось прочитать изображение'));
+    reader.onerror = () => reject(new Error(tr('Не удалось прочитать изображение')));
     reader.readAsDataURL(blob);
   });
 
@@ -28,7 +29,7 @@ export async function imageForModel(ref: MediaRef): Promise<AiImage> {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const el = new Image();
       el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error('Не удалось открыть изображение'));
+      el.onerror = () => reject(new Error(tr('Не удалось открыть изображение')));
       el.src = objectUrl;
     });
     const size = fitSide(img.naturalWidth || 1024, img.naturalHeight || 1024);
@@ -36,13 +37,13 @@ export async function imageForModel(ref: MediaRef): Promise<AiImage> {
     canvas.width = size.width;
     canvas.height = size.height;
     const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Не удалось подготовить изображение');
+    if (!ctx) throw new Error(tr('Не удалось подготовить изображение'));
     // Transparent pictures on white, as they look on a card.
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, size.width, size.height);
     ctx.drawImage(img, 0, 0, size.width, size.height);
     const jpeg = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
-    if (!jpeg) throw new Error('Не удалось подготовить изображение');
+    if (!jpeg) throw new Error(tr('Не удалось подготовить изображение'));
     return { mediaType: 'image/jpeg', data: await toBase64(jpeg) };
   } finally {
     URL.revokeObjectURL(objectUrl);

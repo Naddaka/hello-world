@@ -9,6 +9,7 @@ import { useSketchEditor } from '../draw/SketchEditor';
 import { usePresent } from './Presentation';
 import { shortcutKey } from './keys';
 import { usePins, visiblePins } from './pins';
+import { tr } from '../i18n';
 
 function isTyping(target: EventTarget | null) {
   const el = target as HTMLElement | null;
@@ -120,7 +121,7 @@ export function useShortcuts() {
         const deletable = selected.filter((el) => !el.locked && (deliberate || !(el.type === 'CARD' && hasText(el))));
         if (deletable.length) actions.trash(deletable.map((el) => el.id));
         if (deletable.length < selected.length && !deliberate) {
-          actions.showToast('Заметку с текстом удаляет Ctrl+Backspace (или ⌘+Backspace) — так её не удалить случайно');
+          actions.showToast(tr('Заметку с текстом удаляет Ctrl+Backspace (или ⌘+Backspace) — так её не удалить случайно'));
         }
       } else if (e.key.startsWith('Arrow') && selected.length > 0) {
         e.preventDefault();

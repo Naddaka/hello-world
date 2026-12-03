@@ -31,6 +31,7 @@ import { startBoardDrawing } from '../draw/BoardDraw';
 import { newCommentFields } from '../canvas/Comments';
 import { newSketchFields, openSketchEditor } from '../draw/SketchEditor';
 import { newScriptFields, openScript } from '../script/ScriptEditor';
+import { tr } from '../i18n';
 
 type Kind = 'CARD' | 'BOARD' | 'COLUMN' | 'TASK_LIST' | 'LINK' | 'MEDIA' | 'LINE' | 'COLOR_SWATCH' | 'TABLE' | 'DOCUMENT' | 'SCRIPT' | 'SKETCH' | 'DRAW' | 'COMMENT';
 
@@ -43,20 +44,20 @@ interface Tool {
 }
 
 const TOOLS: Tool[] = [
-  { label: 'Заметка', Icon: IconNote, kind: 'CARD' },
-  { label: 'Доска', Icon: IconBoard, kind: 'BOARD' },
-  { label: 'Колонка', Icon: IconColumn, kind: 'COLUMN' },
-  { label: 'Задачи', Icon: IconTasks, kind: 'TASK_LIST' },
-  { label: 'Ссылка', Icon: IconLink, kind: 'LINK' },
-  { label: 'Медиа', Icon: IconMedia, kind: 'MEDIA' },
-  { label: 'Таблица', Icon: IconTable, kind: 'TABLE' },
-  { label: 'Документ', Icon: IconFile, kind: 'DOCUMENT' },
-  { label: 'Сценарий', Icon: IconScript, kind: 'SCRIPT' },
-  { label: 'Линия', Icon: IconLine, kind: 'LINE' },
-  { label: 'Цвет', Icon: IconSwatch, kind: 'COLOR_SWATCH' },
-  { label: 'Скетч', Icon: IconSketch, kind: 'SKETCH' },
-  { label: 'Коммент.', Icon: IconComment, kind: 'COMMENT' },
-  { label: 'Рисовать', Icon: IconDraw, kind: 'DRAW' },
+  { label: tr('Заметка'), Icon: IconNote, kind: 'CARD' },
+  { label: tr('Доска'), Icon: IconBoard, kind: 'BOARD' },
+  { label: tr('Колонка'), Icon: IconColumn, kind: 'COLUMN' },
+  { label: tr('Задачи'), Icon: IconTasks, kind: 'TASK_LIST' },
+  { label: tr('Ссылка'), Icon: IconLink, kind: 'LINK' },
+  { label: tr('Медиа'), Icon: IconMedia, kind: 'MEDIA' },
+  { label: tr('Таблица'), Icon: IconTable, kind: 'TABLE' },
+  { label: tr('Документ'), Icon: IconFile, kind: 'DOCUMENT' },
+  { label: tr('Сценарий'), Icon: IconScript, kind: 'SCRIPT' },
+  { label: tr('Линия'), Icon: IconLine, kind: 'LINE' },
+  { label: tr('Цвет'), Icon: IconSwatch, kind: 'COLOR_SWATCH' },
+  { label: tr('Скетч'), Icon: IconSketch, kind: 'SKETCH' },
+  { label: tr('Коммент.'), Icon: IconComment, kind: 'COMMENT' },
+  { label: tr('Рисовать'), Icon: IconDraw, kind: 'DRAW' },
 ];
 
 function create(kind: Kind, gx: number, gy: number, clientX?: number, clientY?: number) {
@@ -89,9 +90,9 @@ function TrashButton() {
   const open = useStore((s) => s.panel === 'trash');
   const over = useDrag((s) => s.drop?.kind === 'trash');
   return (
-    <button type="button" className={`tool${open ? ' on' : ''}${over ? ' drop' : ''}`} data-drop-trash title="Корзина: перетащите сюда, чтобы удалить; нажмите, чтобы открыть" aria-pressed={open} onClick={() => actions.setPanel('trash')}>
+    <button type="button" className={`tool${open ? ' on' : ''}${over ? ' drop' : ''}`} data-drop-trash title={tr("Корзина: перетащите сюда, чтобы удалить; нажмите, чтобы открыть")} aria-pressed={open} onClick={() => actions.setPanel('trash')}>
       <IconTrash size={20} />
-      Корзина
+      {tr("Корзина")}
     </button>
   );
 }
@@ -132,14 +133,14 @@ export function Toolbar() {
 
   return (
     <>
-      <nav className="toolbar panel" aria-label="Добавить на доску" onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
+      <nav className="toolbar panel" aria-label={tr("Добавить на доску")} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
         {TOOLS.map((tool) => (
           <button
             key={tool.label}
             type="button"
             className="tool"
             disabled={!tool.kind}
-            title={tool.soon ? `${tool.label} — появится, ${tool.soon}` : `${tool.label}: перетащите на доску или нажмите`}
+            title={tool.soon ? tr('{p0} — появится, {p1}', { p0: tool.label, p1: tool.soon }) : tr('{p0}: перетащите на доску или нажмите', { p0: tool.label })}
             onPointerDown={(e) => onPointerDown(e, tool)}
           >
             <tool.Icon size={20} />

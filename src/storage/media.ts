@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { openDB, type IDBPDatabase } from 'idb';
 import type { MediaRef } from '../model/types';
 import { isTauri } from './repo';
+import { tr } from '../i18n';
 
 /** What the media library reports about a stored file. */
 export interface MediaInfo {
@@ -66,7 +67,7 @@ async function tauriBackend(): Promise<MediaBackend> {
     importPath: (path) => invoke<MediaInfo>('import_media_file', { path }),
     async importFile(file) {
       const bytes = new Uint8Array(await file.arrayBuffer());
-      return invoke<MediaInfo>('save_media_bytes', bytes, { headers: { 'x-name': encodeURIComponent(file.name || 'вставка.png'), 'x-type': file.type || '' } });
+      return invoke<MediaInfo>('save_media_bytes', bytes, { headers: { 'x-name': encodeURIComponent(file.name || tr('вставка.png')), 'x-type': file.type || '' } });
     },
     async importUrl(url) {
       try {
@@ -120,11 +121,11 @@ async function browserBackend(): Promise<MediaBackend> {
     const id = crypto.randomUUID().replace(/-/g, '');
     await db.put('files', file, id);
     const size = await imageSize(file);
-    return { id, ext: extOf(file.name), name: file.name || 'файл', size: file.size, mime: file.type || 'application/octet-stream', width: size?.width, height: size?.height };
+    return { id, ext: extOf(file.name), name: file.name || tr('файл'), size: file.size, mime: file.type || 'application/octet-stream', width: size?.width, height: size?.height };
   };
   return {
     importFile,
-    importPath: () => Promise.reject(new Error('пути к файлам доступны только в приложении')),
+    importPath: () => Promise.reject(new Error(tr('пути к файлам доступны только в приложении'))),
     importUrl: async () => null,
     async remove(refs) {
       for (const r of refs) {

@@ -1,11 +1,12 @@
 import type { SketchElement } from '../model/types';
+import { tr } from '../i18n';
 
 /** How a generated storyboard frame should look. */
 export const FRAME_STYLES = [
-  { id: 'sketch', label: 'Раскадровка карандашом', prompt: 'Black and white storyboard sketch, loose pencil and marker drawing, clear silhouettes, simple shading, no text, no frame borders, no captions.' },
-  { id: 'film', label: 'Кинокадр', prompt: 'Cinematic film still, photorealistic, natural lighting, shallow depth of field where it suits the shot, 35mm film look, no text, no watermark.' },
-  { id: 'paint', label: 'Концепт-арт', prompt: 'Painterly concept art for a film, expressive light and colour, readable composition, no text.' },
-  { id: 'anime', label: 'Анимация', prompt: 'Animation film frame, clean line art, flat cel shading, expressive staging, no text.' },
+  { id: 'sketch', label: tr('Раскадровка карандашом'), prompt: 'Black and white storyboard sketch, loose pencil and marker drawing, clear silhouettes, simple shading, no text, no frame borders, no captions.' },
+  { id: 'film', label: tr('Кинокадр'), prompt: 'Cinematic film still, photorealistic, natural lighting, shallow depth of field where it suits the shot, 35mm film look, no text, no watermark.' },
+  { id: 'paint', label: tr('Концепт-арт'), prompt: 'Painterly concept art for a film, expressive light and colour, readable composition, no text.' },
+  { id: 'anime', label: tr('Анимация'), prompt: 'Animation film frame, clean line art, flat cel shading, expressive staging, no text.' },
 ] as const;
 
 export type FrameStyle = (typeof FRAME_STYLES)[number]['id'];

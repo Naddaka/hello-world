@@ -31,6 +31,7 @@ import {
   type ProposedShot,
   type Variant,
 } from './scriptPrompts';
+import { tr } from '../i18n';
 
 interface Props {
   editor: Editor | null;
@@ -64,7 +65,7 @@ function fragmentAtCursor(editor: Editor | null): { from: number; to: number; te
   return text ? { from, to, text, kind } : null;
 }
 
-const copy = (text: string) => navigator.clipboard.writeText(text).then(() => actions.showToast('Скопировано'), () => actions.showToast('Не удалось скопировать'));
+const copy = (text: string) => navigator.clipboard.writeText(text).then(() => actions.showToast(tr('Скопировано')), () => actions.showToast(tr('Не удалось скопировать')));
 
 /** Saves the model's text as a document on the board, next to the script. */
 function saveAsDocument(script: ScriptElement, title: string, markdown: string): string {
@@ -83,7 +84,7 @@ export function ScriptAiMenu({ editor, script, stats, getBreakdown, setBreakdown
 
   const start = (run: () => void) => {
     setOpen(false);
-    if (!hasText) return actions.showToast('В сценарии пока нет текста');
+    if (!hasText) return actions.showToast(tr('В сценарии пока нет текста'));
     flush();
     run();
   };
@@ -92,8 +93,8 @@ export function ScriptAiMenu({ editor, script, stats, getBreakdown, setBreakdown
     start(() => {
       const snapshot = script();
       openAiJob<{ items: ProposedItem[] }>({
-        title: 'Разбор сценария',
-        sends: `сценарий «${snapshot.title}» целиком`,
+        title: tr('Разбор сценария'),
+        sends: tr('сценарий «{p0}» целиком', { p0: snapshot.title }),
         request: breakdownRequest(snapshot),
         wide: true,
         Result: ({ answer, close }) => <BreakdownResult answer={answer} script={snapshot} getBreakdown={getBreakdown} setBreakdown={setBreakdown} close={close} />,
@@ -104,10 +105,10 @@ export function ScriptAiMenu({ editor, script, stats, getBreakdown, setBreakdown
     start(() => {
       const snapshot = script();
       const target = sceneAtCursor(editor, stats);
-      if (!target) return actions.showToast('Поставьте курсор в сцену');
+      if (!target) return actions.showToast(tr('Поставьте курсор в сцену'));
       openAiJob<{ shots: ProposedShot[] }>({
-        title: `Кадры для сцены ${target.number}`,
-        sends: `сценарий «${snapshot.title}» целиком (план нужен для сцены ${target.number})`,
+        title: tr('Кадры для сцены {p0}', { p0: target.number }),
+        sends: tr('сценарий «{p0}» целиком (план нужен для сцены {p1})', { p0: snapshot.title, p1: target.number }),
         request: shotsRequest(snapshot, target),
         wide: true,
         Result: ({ answer, close }) => <ShotsResult answer={answer} script={snapshot} scene={target} close={close} />,
@@ -118,28 +119,28 @@ export function ScriptAiMenu({ editor, script, stats, getBreakdown, setBreakdown
     start(() => {
       const snapshot = script();
       const target = whole ? null : sceneAtCursor(editor, stats);
-      if (!whole && !target) return actions.showToast('Поставьте курсор в сцену');
-      const title = target ? `Заметки редактора: сцена ${target.number}` : 'Заметки редактора';
+      if (!whole && !target) return actions.showToast(tr('Поставьте курсор в сцену'));
+      const title = target ? tr('Заметки редактора: сцена {p0}', { p0: target.number }) : tr('Заметки редактора');
       openAiJob<null>({
         title,
-        sends: `сценарий «${snapshot.title}» целиком`,
+        sends: tr('сценарий «{p0}» целиком', { p0: snapshot.title }),
         request: notesRequest(snapshot, target),
         wide: true,
         Result: ({ answer, close }) => (
           <>
             <Markdown text={answer.text} className="ai-answer" />
             <footer className="modal-foot">
-              <button type="button" className="ibtn wide" onClick={() => void copy(answer.text)}>Копировать</button>
+              <button type="button" className="ibtn wide" onClick={() => void copy(answer.text)}>{tr("Копировать")}</button>
               <button
                 type="button"
                 className="btn-accent"
                 onClick={() => {
                   saveAsDocument(snapshot, `${title} · ${snapshot.title}`, answer.text);
-                  actions.showToast('Заметки сохранены документом рядом со сценарием');
+                  actions.showToast(tr('Заметки сохранены документом рядом со сценарием'));
                   close();
                 }}
               >
-                Сохранить документом на доске
+                {tr("Сохранить документом на доске")}
               </button>
             </footer>
           </>
@@ -151,14 +152,14 @@ export function ScriptAiMenu({ editor, script, stats, getBreakdown, setBreakdown
     start(() => {
       const snapshot = script();
       const target = fragmentAtCursor(editor);
-      if (!target || !editor) return actions.showToast('Выделите текст внутри одной реплики или абзаца — или поставьте курсор в строку');
+      if (!target || !editor) return actions.showToast(tr('Выделите текст внутри одной реплики или абзаца — или поставьте курсор в строку'));
       openAiJob<{ variants: Variant[] }>({
-        title: 'Варианты текста',
-        sends: `сценарий «${snapshot.title}» целиком (варианты нужны для выбранного фрагмента)`,
+        title: tr('Варианты текста'),
+        sends: tr('сценарий «{p0}» целиком (варианты нужны для выбранного фрагмента)', { p0: snapshot.title }),
         request: rewriteRequest(snapshot, target.text, target.kind, sceneAtCursor(editor, stats)),
         Result: ({ answer, close }) => (
           <>
-            <p className="side-hint" style={{ padding: 0 }}>Было: «{target.text}»</p>
+            <p className="side-hint" style={{ padding: 0 }}>{tr('Было: «{p0}»', { p0: target.text })}</p>
             <ul className="ai-variants">
               {(answer.data?.variants ?? []).filter((v) => v?.text?.trim()).slice(0, 5).map((v, i) => (
                 <li key={i}>
@@ -171,7 +172,7 @@ export function ScriptAiMenu({ editor, script, stats, getBreakdown, setBreakdown
                       onClick={() => {
                         // The text has not changed while the dialog was open (it is modal), so the range still holds.
                         const now = editor.state.doc.textBetween(target.from, Math.min(target.to, editor.state.doc.content.size), ' ').trim();
-                        if (now !== target.text) return actions.showToast('Текст изменился — вставьте вариант вручную');
+                        if (now !== target.text) return actions.showToast(tr('Текст изменился — вставьте вариант вручную'));
                         close();
                         // After the dialog is gone, so the cursor ends up in the script (⌘Z then undoes the replacement).
                         setTimeout(() => {
@@ -180,15 +181,15 @@ export function ScriptAiMenu({ editor, script, stats, getBreakdown, setBreakdown
                         }, 0);
                       }}
                     >
-                      Заменить в сценарии
+                      {tr("Заменить в сценарии")}
                     </button>
-                    <button type="button" className="link-btn" onClick={() => void copy(v.text)}>Копировать</button>
+                    <button type="button" className="link-btn" onClick={() => void copy(v.text)}>{tr("Копировать")}</button>
                   </span>
                 </li>
               ))}
             </ul>
             <footer className="modal-foot">
-              <button type="button" className="ibtn wide" onClick={close}>Оставить как было</button>
+              <button type="button" className="ibtn wide" onClick={close}>{tr("Оставить как было")}</button>
             </footer>
           </>
         ),
@@ -203,8 +204,8 @@ export function ScriptAiMenu({ editor, script, stats, getBreakdown, setBreakdown
       const chunks = Math.ceil(total / TRANSLATE_CHUNK);
       type Translated = { blocks: ScriptElement['blocks']; translated: number; title: string };
       openAiJob<Translated>({
-        title: to === 'en' ? 'Перевод на английский' : 'Перевод на русский',
-        sends: `сценарий «${snapshot.title}» целиком`,
+        title: to === 'en' ? 'Перевод на английский' : tr('Перевод на русский'),
+        sends: tr('сценарий «{p0}» целиком', { p0: snapshot.title }),
         // For the size and price estimate; the run below sends the same text in parts.
         request: { system, prompt: translateLines(snapshot.blocks, 0, total), schema: TRANSLATE_SCHEMA },
         wide: true,
@@ -214,7 +215,7 @@ export function ScriptAiMenu({ editor, script, stats, getBreakdown, setBreakdown
           let model = '';
           let usedFallback = false;
           for (let c = 0; c < chunks; c++) {
-            if (chunks > 1) hooks.onStatus(`Часть ${c + 1} из ${chunks}`);
+            if (chunks > 1) hooks.onStatus(tr('Часть {p0} из {p1}', { p0: c + 1, p1: chunks }));
             const part = await ask<{ lines: { i: number; text: string }[] }>(
               { system, prompt: `Переведи эти строки:\n${translateLines(snapshot.blocks, c * TRANSLATE_CHUNK, Math.min(total, (c + 1) * TRANSLATE_CHUNK))}`, schema: TRANSLATE_SCHEMA, effort: 'low', maxTokens: 64000 },
               { signal: hooks.signal, onText: hooks.onText, onThinking: hooks.onThinking },
@@ -240,17 +241,17 @@ export function ScriptAiMenu({ editor, script, stats, getBreakdown, setBreakdown
           return (
             <>
               <p>
-                Переведено строк: {data.translated}
-                {missing > 0 ? `. Без перевода осталось: ${missing} — они будут на языке оригинала.` : '.'}
+                {tr('Переведено строк: {p0}', { p0: data.translated })}
+                {missing > 0 ? tr('. Без перевода осталось: {p0} — они будут на языке оригинала.', { p0: missing }) : '.'}
               </p>
               <div className="ai-answer ai-script-preview">
                 {data.blocks.slice(0, 60).map((b) => (
                   <p key={b.id} data-kind={b.type}>{b.type === 'parenthetical' ? `(${b.text})` : b.text}</p>
                 ))}
-                {data.blocks.length > 60 && <p className="sub">… и ещё {data.blocks.length - 60} строк</p>}
+                {data.blocks.length > 60 && <p className="sub">{tr('… и ещё {p0} строк', { p0: data.blocks.length - 60 })}</p>}
               </div>
               <footer className="modal-foot">
-                <button type="button" className="ibtn wide" onClick={close}>Не сохранять</button>
+                <button type="button" className="ibtn wide" onClick={close}>{tr("Не сохранять")}</button>
                 <button
                   type="button"
                   className="btn-accent"
@@ -263,11 +264,11 @@ export function ScriptAiMenu({ editor, script, stats, getBreakdown, setBreakdown
                       spot.x,
                       spot.y,
                     );
-                    actions.showToast(`Перевод сохранён отдельным сценарием «${data.title}» рядом с оригиналом`);
+                    actions.showToast(tr('Перевод сохранён отдельным сценарием «{p0}» рядом с оригиналом', { p0: data.title }));
                     close();
                   }}
                 >
-                  Сохранить отдельным сценарием
+                  {tr("Сохранить отдельным сценарием")}
                 </button>
               </footer>
             </>
@@ -279,33 +280,33 @@ export function ScriptAiMenu({ editor, script, stats, getBreakdown, setBreakdown
   return (
     <div style={{ position: 'relative' }}>
       <button type="button" className="ibtn wide ai-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <IconSparkle size={15} /> ИИ ▾
+        <IconSparkle size={15} /> {tr('ИИ ▾')}
       </button>
       {open && (
         <div className="popover panel" style={{ left: 'auto', right: 0, width: 310 }} role="menu">
           <button type="button" role="menuitem" className="menu-item menu-item-2" onClick={breakdown}>
-            <span>Разбор сценария</span>
-            <small>Предложит реквизит, костюм, транспорт и другое — вы отметите, что взять</small>
+            <span>{tr("Разбор сценария")}</span>
+            <small>{tr("Предложит реквизит, костюм, транспорт и другое — вы отметите, что взять")}</small>
           </button>
           <button type="button" role="menuitem" className="menu-item menu-item-2" disabled={!scene} onClick={shots}>
-            <span>Кадры для сцены{scene ? ` ${scene.number}` : ''}</span>
-            <small>План съёмки: крупность, ракурс, движение. Кадры появятся в раскадровке и shot list</small>
+            <span>{tr('Кадры для сцены')}{scene ? ` ${scene.number}` : ''}</span>
+            <small>{tr("План съёмки: крупность, ракурс, движение. Кадры появятся в раскадровке и shot list")}</small>
           </button>
           <button type="button" role="menuitem" className="menu-item menu-item-2" disabled={!scene} onClick={() => notes(false)}>
-            <span>Заметки редактора: сцена{scene ? ` ${scene.number}` : ''}</span>
-            <small>Структура, диалоги, темп — по сцене, где стоит курсор</small>
+            <span>{tr('Заметки редактора: сцена')}{scene ? ` ${scene.number}` : ''}</span>
+            <small>{tr("Структура, диалоги, темп — по сцене, где стоит курсор")}</small>
           </button>
           <button type="button" role="menuitem" className="menu-item menu-item-2" onClick={() => notes(true)}>
-            <span>Заметки редактора: весь сценарий</span>
-            <small>Что работает и что править в первую очередь</small>
+            <span>{tr("Заметки редактора: весь сценарий")}</span>
+            <small>{tr("Что работает и что править в первую очередь")}</small>
           </button>
           <button type="button" role="menuitem" className="menu-item menu-item-2" disabled={!fragment} onClick={rewrite}>
-            <span>Варианты текста</span>
-            <small>{fragment ? `Три варианта для: «${fragment.text.length > 46 ? `${fragment.text.slice(0, 45)}…` : fragment.text}»` : 'Выделите текст внутри одной строки или поставьте в неё курсор'}</small>
+            <span>{tr("Варианты текста")}</span>
+            <small>{fragment ? tr('Три варианта для: «{p0}»', { p0: fragment.text.length > 46 ? `${fragment.text.slice(0, 45)}…` : fragment.text }) : tr('Выделите текст внутри одной строки или поставьте в неё курсор')}</small>
           </button>
           <button type="button" role="menuitem" className="menu-item menu-item-2" onClick={translate}>
-            <span>{to === 'en' ? 'Перевести на английский' : 'Перевести на русский'}</span>
-            <small>Отдельным сценарием в формате языка перевода; оригинал не меняется</small>
+            <span>{to === 'en' ? 'Перевести на английский' : tr('Перевести на русский')}</span>
+            <small>{tr("Отдельным сценарием в формате языка перевода; оригинал не меняется")}</small>
           </button>
           <button
             type="button"
@@ -316,7 +317,7 @@ export function ScriptAiMenu({ editor, script, stats, getBreakdown, setBreakdown
               openAiSettings();
             }}
           >
-            Настройки ИИ…
+            {tr("Настройки ИИ…")}
           </button>
         </div>
       )}
@@ -338,20 +339,20 @@ function BreakdownResult({ answer, script, getBreakdown, setBreakdown, close }: 
   if (!items.length) {
     return (
       <>
-        <p>Новых элементов не нашлось: всё, что предложила модель, уже есть в разборе.</p>
-        <footer className="modal-foot"><button type="button" className="btn-accent" onClick={close}>Закрыть</button></footer>
+        <p>{tr("Новых элементов не нашлось: всё, что предложила модель, уже есть в разборе.")}</p>
+        <footer className="modal-foot"><button type="button" className="btn-accent" onClick={close}>{tr("Закрыть")}</button></footer>
       </>
     );
   }
   const groups = CATEGORIES.map((c) => ({ ...c, items: items.filter((i) => i.category === c.id) })).filter((g) => g.items.length);
   return (
     <>
-      <p>Найдено элементов: {items.length}. Отметьте, что добавить в разбор. Элемент подсветится в тексте и попадёт во все сцены, где он упоминается.</p>
+      <p>{tr('Найдено элементов: {p0}. Отметьте, что добавить в разбор. Элемент подсветится в тексте и попадёт во все сцены, где он упоминается.', { p0: items.length })}</p>
       <div className="ai-tools">
-        <button type="button" className="link-btn" onClick={() => setPicked(new Set(items.map(key)))}>Отметить все</button>
-        <button type="button" className="link-btn" onClick={() => setPicked(new Set())}>Снять все</button>
+        <button type="button" className="link-btn" onClick={() => setPicked(new Set(items.map(key)))}>{tr("Отметить все")}</button>
+        <button type="button" className="link-btn" onClick={() => setPicked(new Set())}>{tr("Снять все")}</button>
       </div>
-      <ul className="ai-check-list" aria-label="Предложенные элементы разбора">
+      <ul className="ai-check-list" aria-label={tr("Предложенные элементы разбора")}>
         {groups.map((g) => (
           <li key={g.id} className="group-wrap" style={{ display: 'block', padding: 0, border: 0 }}>
             <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
@@ -362,7 +363,7 @@ function BreakdownResult({ answer, script, getBreakdown, setBreakdown, close }: 
                   <label htmlFor={`ai-bd-${key(i)}`} className="grow">
                     {i.name}{' '}
                     <span className="sub">
-                      {i.found > 0 ? `· сцен: ${i.found}` : `· в тексте не найдено${i.scenes.length ? ` (модель: сц. ${i.scenes.slice(0, 6).join(', ')})` : ''}`}
+                      {i.found > 0 ? tr('· сцен: {p0}', { p0: i.found }) : tr('· в тексте не найдено') + (i.scenes.length ? tr(' (модель: сц. {p0})', { p0: i.scenes.slice(0, 6).join(', ') }) : '')}
                     </span>
                   </label>
                 </li>
@@ -372,7 +373,7 @@ function BreakdownResult({ answer, script, getBreakdown, setBreakdown, close }: 
         ))}
       </ul>
       <footer className="modal-foot">
-        <button type="button" className="ibtn wide" onClick={close}>Ничего не добавлять</button>
+        <button type="button" className="ibtn wide" onClick={close}>{tr("Ничего не добавлять")}</button>
         <button
           type="button"
           className="btn-accent"
@@ -381,11 +382,11 @@ function BreakdownResult({ answer, script, getBreakdown, setBreakdown, close }: 
             let next = getBreakdown();
             for (const i of items) if (picked.has(key(i))) next = addItem(next, { id: nanoid(8), category: i.category, name: i.name });
             setBreakdown(next);
-            actions.showToast(`В разбор добавлено: ${picked.size}. Смотрите вкладку «Разбор»`);
+            actions.showToast(tr('В разбор добавлено: {p0}. Смотрите вкладку «Разбор»', { p0: picked.size }));
             close();
           }}
         >
-          Добавить в разбор ({picked.size})
+          {tr('Добавить в разбор ({p0})', { p0: picked.size })}
         </button>
       </footer>
     </>
@@ -399,17 +400,17 @@ function ShotsResult({ answer, script, scene, close }: { answer: AiAnswer<{ shot
   if (!shots.length) {
     return (
       <>
-        <p>Модель не предложила кадров для этой сцены. Попробуйте ещё раз.</p>
-        <footer className="modal-foot"><button type="button" className="btn-accent" onClick={close}>Закрыть</button></footer>
+        <p>{tr("Модель не предложила кадров для этой сцены. Попробуйте ещё раз.")}</p>
+        <footer className="modal-foot"><button type="button" className="btn-accent" onClick={close}>{tr("Закрыть")}</button></footer>
       </>
     );
   }
   return (
     <>
       <p>
-        Сцена {scene.number}. {scene.heading}. Кадров: {picked.size}, примерно {total} с.
+        {tr('Сцена {p0}. {p1}. Кадров: {p2}, примерно {p3} с.', { p0: scene.number, p1: scene.heading, p2: picked.size, p3: total })}
       </p>
-      <ul className="ai-check-list" aria-label="Предложенные кадры">
+      <ul className="ai-check-list" aria-label={tr("Предложенные кадры")}>
         {shots.map((s, i) => (
           <li key={i}>
             <input
@@ -424,17 +425,17 @@ function ShotsResult({ answer, script, scene, close }: { answer: AiAnswer<{ shot
               })}
             />
             <label htmlFor={`ai-shot-${i}`} className="grow">
-              <b>{[sizeShort(s.size), s.angle !== 'Нейтральный' ? s.angle : '', s.movement !== 'Статика' ? s.movement : '', s.lens].filter(Boolean).join(' · ') || 'Кадр'}</b>
-              {s.duration ? <span className="sub"> · {s.duration} с</span> : null}
+              <b>{[sizeShort(s.size), s.angle !== 'Нейтральный' ? s.angle : '', s.movement !== 'Статика' ? s.movement : '', s.lens].filter(Boolean).join(' · ') || tr('Кадр')}</b>
+              {s.duration ? <span className="sub"> · {s.duration} {tr('с')}</span> : null}
               <br />
               {s.description}
             </label>
           </li>
         ))}
       </ul>
-      <p className="side-hint" style={{ padding: 0 }}>Кадры появятся на доске «Раскадровка · {script.title}» в ряду этой сцены, shot list на ней обновится. Всё отменяется одним ⌘Z.</p>
+      <p className="side-hint" style={{ padding: 0 }}>{tr('Кадры появятся на доске «Раскадровка · {p0}» в ряду этой сцены, shot list на ней обновится. Всё отменяется одним ⌘Z.', { p0: script.title })}</p>
       <footer className="modal-foot">
-        <button type="button" className="ibtn wide" onClick={close}>Не создавать</button>
+        <button type="button" className="ibtn wide" onClick={close}>{tr("Не создавать")}</button>
         <button
           type="button"
           className="btn-accent"
@@ -443,11 +444,11 @@ function ShotsResult({ answer, script, scene, close }: { answer: AiAnswer<{ shot
             const live = useStore.getState().elements[script.id];
             const target = (live?.type === 'SCRIPT' ? live : script) as ScriptElement;
             const boardId = asOneStep(() => placeShots(target, scene.number, shots.filter((_, i) => picked.has(i))));
-            actions.showToast(boardId ? `Кадры сцены ${scene.number} добавлены в раскадровку — доска рядом со сценарием` : 'Не удалось создать кадры');
+            actions.showToast(boardId ? tr('Кадры сцены {p0} добавлены в раскадровку — доска рядом со сценарием', { p0: scene.number }) : tr('Не удалось создать кадры'));
             close();
           }}
         >
-          Создать кадры ({picked.size})
+          {tr('Создать кадры ({p0})', { p0: picked.size })}
         </button>
       </footer>
     </>

@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 import { isScriptFileName, newScriptFields, parseScriptFile } from '../script/ScriptEditor';
 import { actions, useStore } from './store';
 import { DEFAULT_WIDTH, GRID, type ElementFields, type FileElement, type ImageElement, type LinkElement } from './types';
@@ -47,7 +48,7 @@ export async function addFiles(items: (string | File)[], at: { x: number; y: num
       x += width + 3;
     } catch (error) {
       console.error(error);
-      actions.showToast(`Не удалось добавить файл: ${typeof item === 'string' ? item.split('/').pop() : item.name}`);
+      actions.showToast(tr('Не удалось добавить файл: {p0}', { p0: typeof item === 'string' ? String(item.split('/').pop()) : item.name }));
     }
   }
   if (ids.length) actions.select(ids);

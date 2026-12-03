@@ -1,6 +1,7 @@
 import { actions, useStore } from '../model/store';
 import type { FileElement, MediaRef } from '../model/types';
 import { media } from '../storage/media';
+import { tr } from '../i18n';
 
 /**
  * Poster frames for video cards. WebKit does not draw a frame of a video
@@ -96,7 +97,7 @@ async function takePoster(file: FileElement): Promise<MediaRef | null> {
       await frameAt(video, time);
       if (!video.videoWidth) continue;
       if (isBlank(lumaStats(video, video.videoWidth, video.videoHeight))) continue;
-      const image = await frameToFile(video, `обложка ${file.name.replace(/\.[^.]+$/, '')}.jpg`);
+      const image = await frameToFile(video, tr('обложка {p0}.jpg', { p0: file.name.replace(/\.[^.]+$/, '') }));
       if (!image) return null;
       const info = await lib.importFile(image);
       return { id: info.id, ext: info.ext };
@@ -167,7 +168,7 @@ export function ensurePoster(file: FileElement) {
 
 /** Uses the frame on screen as the video's poster (from the review window). */
 export async function setPosterFromFrame(file: FileElement, video: HTMLVideoElement): Promise<boolean> {
-  const image = await frameToFile(video, `обложка ${file.name.replace(/\.[^.]+$/, '')}.jpg`);
+  const image = await frameToFile(video, tr('обложка {p0}.jpg', { p0: file.name.replace(/\.[^.]+$/, '') }));
   if (!image) return false;
   const info = await (await media()).importFile(image);
   actions.update(file.id, { poster: { id: info.id, ext: info.ext }, posterChecked: true });

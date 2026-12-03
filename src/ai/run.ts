@@ -1,6 +1,7 @@
 import { Anthropic, claude } from './client';
 import { costOf, modelInfo, setAiSettings, useAiSettings, type Effort, type Usage } from './settings';
 import { NoKeyError } from './transport';
+import { tr } from '../i18n';
 
 /**
  * One question to Claude: instructions, optional large material (cached, so
@@ -62,36 +63,36 @@ export interface AiAnswer<T> {
 }
 
 const REFUSALS: Record<string, string> = {
-  cyber: 'тема похожа на компьютерную безопасность',
-  bio: 'тема похожа на опасную биологию',
-  frontier_llm: 'запрос похож на разработку моделей ИИ',
-  reasoning_extraction: 'запрос просит модель раскрыть ход рассуждений',
-  general_harms: 'сработал общий фильтр безопасности',
+  cyber: tr('тема похожа на компьютерную безопасность'),
+  bio: tr('тема похожа на опасную биологию'),
+  frontier_llm: tr('запрос похож на разработку моделей ИИ'),
+  reasoning_extraction: tr('запрос просит модель раскрыть ход рассуждений'),
+  general_harms: tr('сработал общий фильтр безопасности'),
 };
 
 /** Turns SDK and transport errors into messages for the user. */
 export function toAiError(error: unknown): AiError {
   if (error instanceof AiError) return error;
   if (error instanceof NoKeyError) return new AiError('no-key', error.message);
-  if (error instanceof Anthropic.APIUserAbortError || (error instanceof DOMException && error.name === 'AbortError')) return new AiError('cancelled', 'Остановлено');
-  if (error instanceof Anthropic.AuthenticationError) return new AiError('auth', 'Ключ API не подошёл. Проверьте его в настройках ИИ.');
-  if (error instanceof Anthropic.PermissionDeniedError) return new AiError('auth', 'У этого ключа нет доступа к выбранной модели. Выберите другую модель в настройках ИИ или проверьте ключ.');
-  if (error instanceof Anthropic.NotFoundError) return new AiError('other', 'Выбранная модель недоступна для этого ключа. Выберите другую в настройках ИИ.');
-  if (error instanceof Anthropic.RateLimitError) return new AiError('rate', 'Слишком много запросов или исчерпан лимит ключа. Подождите минуту и повторите.');
-  if (error instanceof Anthropic.ContentTooLargeError) return new AiError('too-long', 'Слишком большой запрос. Попробуйте на меньшем фрагменте.');
+  if (error instanceof Anthropic.APIUserAbortError || (error instanceof DOMException && error.name === 'AbortError')) return new AiError('cancelled', tr('Остановлено'));
+  if (error instanceof Anthropic.AuthenticationError) return new AiError('auth', tr('Ключ API не подошёл. Проверьте его в настройках ИИ.'));
+  if (error instanceof Anthropic.PermissionDeniedError) return new AiError('auth', tr('У этого ключа нет доступа к выбранной модели. Выберите другую модель в настройках ИИ или проверьте ключ.'));
+  if (error instanceof Anthropic.NotFoundError) return new AiError('other', tr('Выбранная модель недоступна для этого ключа. Выберите другую в настройках ИИ.'));
+  if (error instanceof Anthropic.RateLimitError) return new AiError('rate', tr('Слишком много запросов или исчерпан лимит ключа. Подождите минуту и повторите.'));
+  if (error instanceof Anthropic.ContentTooLargeError) return new AiError('too-long', tr('Слишком большой запрос. Попробуйте на меньшем фрагменте.'));
   if (error instanceof Anthropic.BadRequestError) {
     const text = error.message;
-    if (/credit balance|billing/i.test(text)) return new AiError('auth', 'На счёте ключа API закончились средства. Пополните баланс в консоли Anthropic.');
-    if (/prompt is too long|too many tokens|context/i.test(text)) return new AiError('too-long', 'Текст не помещается в модель. Попробуйте на меньшем фрагменте.');
-    return new AiError('other', `Запрос отклонён: ${text}`);
+    if (/credit balance|billing/i.test(text)) return new AiError('auth', tr('На счёте ключа API закончились средства. Пополните баланс в консоли Anthropic.'));
+    if (/prompt is too long|too many tokens|context/i.test(text)) return new AiError('too-long', tr('Текст не помещается в модель. Попробуйте на меньшем фрагменте.'));
+    return new AiError('other', tr('Запрос отклонён: {p0}', { p0: text }));
   }
-  if (error instanceof Anthropic.InternalServerError) return new AiError('overloaded', 'Сервер ИИ сейчас перегружен. Повторите через минуту.');
+  if (error instanceof Anthropic.InternalServerError) return new AiError('overloaded', tr('Сервер ИИ сейчас перегружен. Повторите через минуту.'));
   if (error instanceof Anthropic.APIConnectionError) {
     // The transport reports a missing key as the cause of a connection error.
     if (error.cause instanceof NoKeyError) return new AiError('no-key', error.cause.message);
-    return new AiError('network', 'Нет связи с сервером ИИ. Проверьте интернет.');
+    return new AiError('network', tr('Нет связи с сервером ИИ. Проверьте интернет.'));
   }
-  if (error instanceof Anthropic.APIError) return new AiError('other', `Ошибка сервера ИИ (${error.status ?? '?'}): ${error.message}`);
+  if (error instanceof Anthropic.APIError) return new AiError('other', tr('Ошибка сервера ИИ ({p0}): {p1}', { p0: error.status ?? '?', p1: error.message }));
   return new AiError('other', error instanceof Error ? error.message : String(error));
 }
 
@@ -151,11 +152,11 @@ export async function ask<T = null>(request: AiRequest, hooks: AiHooks = {}): Pr
     const truncated = message.stop_reason === 'max_tokens';
     let data = null as T;
     if (request.schema) {
-      if (truncated) throw new AiError('too-long', 'Ответ не поместился. Попробуйте на меньшем фрагменте.');
+      if (truncated) throw new AiError('too-long', tr('Ответ не поместился. Попробуйте на меньшем фрагменте.'));
       try {
         data = JSON.parse(text) as T;
       } catch {
-        throw new AiError('bad-answer', 'Модель вернула ответ не в том виде. Повторите запрос.');
+        throw new AiError('bad-answer', tr('Модель вернула ответ не в том виде. Повторите запрос.'));
       }
     }
     return {

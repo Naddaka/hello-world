@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 import { create } from 'zustand';
 import { nanoid } from 'nanoid';
 import type { JSONContent } from '@tiptap/core';
@@ -102,7 +103,7 @@ export async function flushPersist(): Promise<void> {
     // Put the batch back so the next flush retries it.
     changed.forEach((e) => pendingChanged.add(e.id));
     removed.forEach((id) => pendingRemoved.add(id));
-    useStore.setState({ toast: 'Не удалось сохранить изменения — повторю попытку' });
+    useStore.setState({ toast: tr('Не удалось сохранить изменения — повторю попытку') });
   }
 }
 
@@ -249,14 +250,14 @@ function makeElement(spec: NewElement, parentId: string, x: number, y: number, z
     case 'CARD':
       return { ...base, type: 'CARD', content: spec.content ?? EMPTY_DOC, color: spec.color ?? 'default' };
     case 'BOARD':
-      return { ...base, type: 'BOARD', title: spec.title ?? 'Новая доска', color: nextBoardColor(parentId) };
+      return { ...base, type: 'BOARD', title: spec.title ?? tr('Новая доска'), color: nextBoardColor(parentId) };
     case 'COLUMN':
-      return { ...base, type: 'COLUMN', title: spec.title ?? 'Новая колонка', collapsed: false };
+      return { ...base, type: 'COLUMN', title: spec.title ?? tr('Новая колонка'), collapsed: false };
     case 'TASK_LIST':
       return {
         ...base,
         type: 'TASK_LIST',
-        title: spec.title ?? 'Задачи',
+        title: spec.title ?? tr('Задачи'),
         showTitle: true,
         items: [{ id: nanoid(), text: '', done: false, due: null, indent: 0 }],
       };
@@ -433,7 +434,7 @@ export const actions = {
     const ops: Op[] = [{ kind: 'create', element: copy }];
     if (!card.syncGroup) ops.unshift(updateOp(card, { syncGroup: group }));
     commit(ops);
-    set({ selection: [copy.id], toast: 'Синхронная копия: правка в одной меняет все' });
+    set({ selection: [copy.id], toast: tr('Синхронная копия: правка в одной меняет все') });
   },
 
   /** Stops a note from following its synced copies. */
@@ -452,7 +453,7 @@ export const actions = {
 
   setTemplate(boardId: string, isTemplate: boolean) {
     actions.update(boardId, { isTemplate });
-    set({ toast: isTemplate ? 'Доска стала шаблоном — она появится в выборе шаблонов' : 'Шаблон снова стал обычной доской' });
+    set({ toast: isTemplate ? tr('Доска стала шаблоном — она появится в выборе шаблонов') : tr('Шаблон снова стал обычной доской') });
   },
 
   /** Copies the content of a template board onto a board. */
@@ -579,7 +580,7 @@ export const actions = {
     const movable = ids.filter((id) => elements[id] && fitsInColumn(elements[id].type) && !elements[id].locked);
     const step = (next - prev) / (movable.length + 1);
     commit(movable.map((id, i) => updateOp(elements[id], { parentId: columnId, section: 'CANVAS', z: prev + step * (i + 1) })));
-    if (movable.length < ids.length) set({ toast: 'Колонку нельзя положить в колонку' });
+    if (movable.length < ids.length) set({ toast: tr('Колонку нельзя положить в колонку') });
   },
 
   /** Moves elements into the Unsorted panel of a board. */
@@ -598,7 +599,7 @@ export const actions = {
     const movable = ids.filter((id) => id !== targetId && elements[id] && !isAncestor(elements, id, targetId));
     if (movable.length === 0) return;
     actions.moveToInbox(movable, targetId);
-    set({ toast: `Перемещено в «${target.title}» → Неразобранное: ${movable.length}` });
+    set({ toast: tr('Перемещено в «{p0}» → Неразобранное: {p1}', { p0: target.title, p1: movable.length }) });
   },
 
   bringToFront() {
@@ -657,7 +658,7 @@ export const actions = {
   restore(ids: string[]) {
     const elements = get().elements;
     commit(ids.map((id) => elements[id]).filter((e) => e?.section === 'TRASH').map((e) => updateOp(e, { section: 'CANVAS' })));
-    set({ selection: ids, toast: 'Восстановлено' });
+    set({ selection: ids, toast: tr('Восстановлено') });
   },
 
   /** Permanently deletes everything in a board's trash. */

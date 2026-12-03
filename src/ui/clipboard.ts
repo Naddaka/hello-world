@@ -6,6 +6,7 @@ import { lastPointer, viewportCentreGrid } from '../canvas/runtime';
 import { asUrl } from '../model/embeds';
 import { addFiles, addLink } from '../model/importing';
 import { parseHex, setSwatchColor } from '../canvas/SwatchCard';
+import { tr } from '../i18n';
 
 const MARK = 'data-zadum-clipboard';
 
@@ -80,7 +81,7 @@ export function useClipboard() {
           const roots = payload.elements.filter((el) => payload.roots.includes(el.id));
           actions.paste(roots, payload.elements, at);
         } catch {
-          actions.showToast('Не удалось вставить: данные в буфере повреждены');
+          actions.showToast(tr('Не удалось вставить: данные в буфере повреждены'));
         }
         return;
       }

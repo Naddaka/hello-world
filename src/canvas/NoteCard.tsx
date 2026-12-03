@@ -10,6 +10,7 @@ import { GRID, type CardElement } from '../model/types';
 import { sizes } from './runtime';
 import { cardStyle } from '../ui/colors';
 import { LabelChips } from '../ui/Labels';
+import { tr } from '../i18n';
 
 const staticExtensions = noteExtensions();
 
@@ -70,11 +71,11 @@ function NoteEditor({ element, zoom }: { element: CardElement; zoom: number }) {
   // can overwrite characters the browser has inserted but ProseMirror not yet read.
   const options = useMemo<UseEditorOptions>(
     () => ({
-      extensions: noteExtensions('Начните писать…'),
+      extensions: noteExtensions(tr('Начните писать…')),
       content: current.current.content,
       immediatelyRender: true,
       editorProps: {
-        attributes: { class: 'rt', 'aria-label': 'Текст заметки' },
+        attributes: { class: 'rt', 'aria-label': tr('Текст заметки') },
         handleKeyDown: (_view, event) => {
           if (event.key === 'Escape') {
             actions.setEditing(null);
@@ -160,13 +161,13 @@ function SyncFooter({ element }: { element: CardElement }) {
         .map((id) => {
           const board = containingBoard(elements, id);
           const path = board ? boardPath(elements, board).map((b) => b.title).join(' / ') : '';
-          return { label: `Копия: ${path}`, run: () => reveal(elements[id]) };
+          return { label: tr('Копия: {p0}', { p0: path }), run: () => reveal(elements[id]) };
         }),
     );
   };
   return (
-    <button type="button" className="sync-footer" onPointerDown={(e) => e.stopPropagation()} onClick={showWhere} title="Правка меняет все копии. Где они?">
-      ⟳ Синхронизировано · {peers.length} {peers.length < 5 ? 'копии' : 'копий'}
+    <button type="button" className="sync-footer" onPointerDown={(e) => e.stopPropagation()} onClick={showWhere} title={tr("Правка меняет все копии. Где они?")}>
+      ⟳ Синхронизировано · {peers.length} {peers.length < 5 ? 'копии' : tr('копий')}
     </button>
   );
 }

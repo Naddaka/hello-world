@@ -7,6 +7,7 @@ import { IconSparkle } from '../ui/icons';
 import { FRAME_STYLES, frameImageSize, framePrompt, shotWords, type FrameStyle } from './framePrompt';
 import { openAiSettings, refreshKeys, useAiSettings } from './settings';
 import { NoKeyError, generateImage } from './transport';
+import { tr } from '../i18n';
 
 const useFrameImage = create<{ id: string | null }>(() => ({ id: null }));
 
@@ -60,7 +61,7 @@ function Dialog({ frame }: { frame: SketchElement }) {
     if (live?.type !== 'SKETCH') return close();
     // The description becomes the frame's caption when it had none.
     actions.update(frame.id, { backdrop: ref, ...(live.caption.trim() ? {} : { caption: description.trim() }) });
-    actions.showToast('Картинка поставлена в кадр. Отменить — ⌘Z');
+    actions.showToast(tr('Картинка поставлена в кадр. Отменить — ⌘Z'));
     close();
   };
 
@@ -69,43 +70,43 @@ function Dialog({ frame }: { frame: SketchElement }) {
     <div className="modal-backdrop ai-backdrop" onPointerDown={(e) => e.target === e.currentTarget && !busy && close()}>
       <div className="modal panel ai-dialog" role="dialog" aria-modal="true" aria-labelledby="frame-image-title" onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape' && !busy) close(); }}>
         <header className="modal-head">
-          <h2 id="frame-image-title"><IconSparkle size={17} /> Сгенерировать кадр</h2>
-          <button type="button" className="ibtn" aria-label="Закрыть" onClick={close}>✕</button>
+          <h2 id="frame-image-title"><IconSparkle size={17} /> {tr("Сгенерировать кадр")}</h2>
+          <button type="button" className="ibtn" aria-label={tr("Закрыть")} onClick={close}>✕</button>
         </header>
         <div className="modal-body">
           {phase.kind === 'no-key' ? (
             <>
-              <p>Картинки рисует модель OpenAI, для неё нужен отдельный ключ API OpenAI. Он хранится в связке ключей macOS.</p>
+              <p>{tr("Картинки рисует модель OpenAI, для неё нужен отдельный ключ API OpenAI. Он хранится в связке ключей macOS.")}</p>
               <footer className="modal-foot">
-                <button type="button" className="ibtn wide" onClick={close}>Не сейчас</button>
-                <button type="button" className="btn-accent" autoFocus onClick={openAiSettings}>Настройки ИИ…</button>
+                <button type="button" className="ibtn wide" onClick={close}>{tr("Не сейчас")}</button>
+                <button type="button" className="btn-accent" autoFocus onClick={openAiSettings}>{tr("Настройки ИИ…")}</button>
               </footer>
             </>
           ) : phase.kind === 'done' ? (
             <>
-              <div className="ai-frame-preview" style={{ aspectRatio: `${frame.aspect}`, backgroundImage: preview ? `url("${preview}")` : undefined }} role="img" aria-label="Сгенерированный кадр" />
+              <div className="ai-frame-preview" style={{ aspectRatio: `${frame.aspect}`, backgroundImage: preview ? `url("${preview}")` : undefined }} role="img" aria-label={tr("Сгенерированный кадр")} />
               <footer className="modal-foot">
-                <button type="button" className="ibtn wide" onClick={close}>Не ставить</button>
-                <button type="button" className="ibtn wide" onClick={() => setPhase({ kind: 'form' })}>Изменить описание</button>
-                <button type="button" className="ibtn wide" onClick={() => void generate()}>Ещё вариант</button>
-                <button type="button" className="btn-accent" autoFocus onClick={() => accept(phase.ref)}>Поставить в кадр</button>
+                <button type="button" className="ibtn wide" onClick={close}>{tr("Не ставить")}</button>
+                <button type="button" className="ibtn wide" onClick={() => setPhase({ kind: 'form' })}>{tr("Изменить описание")}</button>
+                <button type="button" className="ibtn wide" onClick={() => void generate()}>{tr("Ещё вариант")}</button>
+                <button type="button" className="btn-accent" autoFocus onClick={() => accept(phase.ref)}>{tr("Поставить в кадр")}</button>
               </footer>
             </>
           ) : (
             <>
-              <label className="sr-only" htmlFor="frame-image-text">Что в кадре</label>
+              <label className="sr-only" htmlFor="frame-image-text">{tr("Что в кадре")}</label>
               <textarea
                 id="frame-image-text"
                 className="ai-ask"
                 rows={4}
                 autoFocus
                 disabled={busy}
-                placeholder="Что в кадре: кто, где, что происходит, время суток, свет. Например: женщина в плаще идёт по мокрому пирсу на рассвете, туман над водой"
+                placeholder={tr("Что в кадре: кто, где, что происходит, время суток, свет. Например: женщина в плаще идёт по мокрому пирсу на рассвете, туман над водой")}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
               <div className="ai-row">
-                <label htmlFor="frame-image-style">Стиль</label>
+                <label htmlFor="frame-image-style">{tr("Стиль")}</label>
                 <select id="frame-image-style" value={style} disabled={busy} onChange={(e) => setStyle(e.target.value as FrameStyle)}>
                   {FRAME_STYLES.map((s) => (
                     <option key={s.id} value={s.id}>{s.label}</option>
@@ -113,13 +114,13 @@ function Dialog({ frame }: { frame: SketchElement }) {
                 </select>
               </div>
               <p className="side-hint" style={{ padding: 0 }}>
-                {words ? `Из параметров кадра добавлю: ${words}. ` : ''}В OpenAI уйдёт только это описание. Одна картинка стоит от нескольких центов по тарифу OpenAI; генерация занимает до пары минут.
+                {words ? tr('Из параметров кадра добавлю: {p0}. ', { p0: words }) : ''}В OpenAI уйдёт только это описание. Одна картинка стоит от нескольких центов по тарифу OpenAI; генерация занимает до пары минут.
               </p>
               {phase.kind === 'error' && <p className="mn-warn" role="alert">{phase.message}</p>}
-              {busy && <p className="ai-wait">Рисую кадр…</p>}
+              {busy && <p className="ai-wait">{tr("Рисую кадр…")}</p>}
               <footer className="modal-foot">
-                <button type="button" className="ibtn wide" onClick={close}>{busy ? 'Закрыть (картинка не будет поставлена)' : 'Отмена'}</button>
-                <button type="button" className="btn-accent" disabled={busy || !description.trim()} onClick={() => void generate()}>Сгенерировать</button>
+                <button type="button" className="ibtn wide" onClick={close}>{busy ? 'Закрыть (картинка не будет поставлена)' : tr('Отмена')}</button>
+                <button type="button" className="btn-accent" disabled={busy || !description.trim()} onClick={() => void generate()}>{tr("Сгенерировать")}</button>
               </footer>
             </>
           )}

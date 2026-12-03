@@ -14,6 +14,7 @@ import { asUrl } from '../model/embeds';
 import { openMenu } from '../ui/ContextMenu';
 import { IconInbox, IconMinus, IconPlus } from '../ui/icons';
 import { dropOnFrame, frameAt, hoverFrame, putUrlInFrame } from '../draw/frameDrop';
+import { tr } from '../i18n';
 
 function isTyping(target: EventTarget | null) {
   const el = target as HTMLElement | null;
@@ -182,11 +183,11 @@ export function Canvas() {
     const { clientX, clientY } = e;
     const p = screenToCanvas(clientX, clientY);
     openMenu(clientX, clientY, [
-      { label: 'Новая заметка', hint: 'двойной клик', run: () => createNoteAt(clientX, clientY) },
-      { label: 'Новая доска', run: () => actions.createBoard(boardId, p.x / GRID - 7, p.y / GRID - 6) },
+      { label: tr('Новая заметка'), hint: tr('двойной клик'), run: () => createNoteAt(clientX, clientY) },
+      { label: tr('Новая доска'), run: () => actions.createBoard(boardId, p.x / GRID - 7, p.y / GRID - 6) },
       'sep',
-      { label: 'Выделить всё', hint: '⌘A', run: () => actions.selectAll() },
-      { label: 'Показать всё', hint: 'Z', run: () => zoomToFit(canvasChildren(useStore.getState().elements, boardId)) },
+      { label: tr('Выделить всё'), hint: '⌘A', run: () => actions.selectAll() },
+      { label: tr('Показать всё'), hint: 'Z', run: () => zoomToFit(canvasChildren(useStore.getState().elements, boardId)) },
     ]);
   };
 
@@ -201,7 +202,7 @@ export function Canvas() {
       className={`canvas${space ? ' space' : ''}${panning ? ' panning' : ''}`}
       style={background}
       data-canvas
-      aria-label="Холст доски"
+      aria-label={tr("Холст доски")}
       onPointerDown={onPointerDown}
       onDoubleClick={(e) => {
         if (!locked && (e.target === ref.current || (e.target as HTMLElement).classList.contains('layer'))) createNoteAt(e.clientX, e.clientY);
@@ -261,18 +262,18 @@ export function Canvas() {
           onClick={() => actions.setPanel('inbox')}
         >
           <IconInbox size={15} />
-          Неразобранное
+          {tr("Неразобранное")}
           {inboxCount > 0 && <span className="badge">{inboxCount}</span>}
         </button>
       )}
       <div className="zoom panel" onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
-        <button type="button" className="ibtn" aria-label="Уменьшить (⌘−)" title="Уменьшить (⌘−)" onClick={() => zoomAt(1 / 1.25)}>
+        <button type="button" className="ibtn" aria-label={tr("Уменьшить (⌘−)")} title={tr("Уменьшить (⌘−)")} onClick={() => zoomAt(1 / 1.25)}>
           <IconMinus size={15} />
         </button>
-        <button type="button" className="zoom-value" title="100% (⌘0) · двойной клик — показать всё" onClick={() => setCamera({ ...camera, zoom: 1 })} onDoubleClick={() => zoomToFit(children)}>
+        <button type="button" className="zoom-value" title={tr("100% (⌘0) · двойной клик — показать всё")} onClick={() => setCamera({ ...camera, zoom: 1 })} onDoubleClick={() => zoomToFit(children)}>
           {Math.round(camera.zoom * 100)}%
         </button>
-        <button type="button" className="ibtn" aria-label="Увеличить (⌘+)" title="Увеличить (⌘+)" onClick={() => zoomAt(1.25)}>
+        <button type="button" className="ibtn" aria-label={tr("Увеличить (⌘+)")} title={tr("Увеличить (⌘+)")} onClick={() => zoomAt(1.25)}>
           <IconPlus size={15} />
         </button>
       </div>

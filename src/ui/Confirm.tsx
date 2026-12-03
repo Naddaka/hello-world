@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { create } from 'zustand';
+import { tr } from '../i18n';
 
 /**
  * The app's own confirmation dialog. window.confirm cannot be used: in the
@@ -63,7 +64,7 @@ export function ConfirmDialog() {
           <p id="confirm-text">{ask.message}</p>
           <footer className="modal-foot">
             <button ref={cancelButton} type="button" className="ibtn wide" onClick={() => answer(false)}>
-              {ask.cancel ?? 'Отмена'}
+              {ask.cancel ?? tr('Отмена')}
             </button>
             <button ref={okButton} type="button" className={ask.danger ? 'btn-accent btn-danger' : 'btn-accent'} onClick={() => answer(true)}>
               {ask.confirm}

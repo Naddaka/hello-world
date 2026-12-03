@@ -6,6 +6,7 @@ import { dataUrlToBlob } from '../storage/dataUrl';
 import { inTrash, planIconRefresh, type IconRefreshPlan, type ImportedBoard } from './milanoteIcons';
 import { updateOp } from '../model/ops';
 import { convertMilanote, finalizeImport, MN_PREFIX, type ImportReport, type MediaJob, type MilanoteExport, type StoredMedia } from './milanote';
+import { tr } from '../i18n';
 
 export interface ImportProgress {
   phase: 'media' | 'saving';
@@ -124,7 +125,7 @@ export async function refreshMilanoteIcons(
   await Promise.all(
     Array.from({ length: Math.min(CONCURRENCY, queue.length) }, async () => {
       for (let url = queue.shift(); url; url = queue.shift()) {
-        stored.set(url, await storeJob({ key: url, url, name: 'иконка.png', role: 'board-icon', elementId: '' }));
+        stored.set(url, await storeJob({ key: url, url, name: tr('иконка.png'), role: 'board-icon', elementId: '' }));
         done++;
         onProgress({ phase: 'media', done, total: urls.length });
       }
@@ -136,7 +137,7 @@ export async function refreshMilanoteIcons(
     else {
       plan.exact--;
       plan.missing++;
-      if (!plan.shapes.includes('image: не скачалась')) plan.shapes.push('image: не скачалась');
+      if (!plan.shapes.includes('image: не скачалась')) plan.shapes.push(tr('image: не скачалась'));
     }
   }
   onProgress({ phase: 'saving', done, total: urls.length });

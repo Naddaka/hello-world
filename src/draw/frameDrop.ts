@@ -3,6 +3,7 @@ import { actions, commit, useStore } from '../model/store';
 import { updateOp } from '../model/ops';
 import type { MediaRef } from '../model/types';
 import { media, type MediaInfo } from '../storage/media';
+import { tr } from '../i18n';
 
 /**
  * Storyboard frames take a picture by drag and drop: a generated still dropped
@@ -50,7 +51,7 @@ export async function putFileInFrame(frameId: string, item: string | File) {
     setBackdrop(frameId, { id: info.id, ext: info.ext });
   } catch (error) {
     console.error(error);
-    actions.showToast('Не удалось поставить изображение в кадр');
+    actions.showToast(tr('Не удалось поставить изображение в кадр'));
   }
 }
 
@@ -58,7 +59,7 @@ export async function putFileInFrame(frameId: string, item: string | File) {
 export async function putUrlInFrame(frameId: string, url: string) {
   const info = await (await media()).importUrl(url);
   if (info && info.mime.startsWith('image/')) setBackdrop(frameId, { id: info.id, ext: info.ext });
-  else actions.showToast('По этой ссылке нет изображения');
+  else actions.showToast(tr('По этой ссылке нет изображения'));
 }
 
 /** An image card dropped on a frame moves into it: one undo step brings both back. */

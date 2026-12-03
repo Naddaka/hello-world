@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { isHexColor, recentColors, rememberColor, type HexColor } from './colors';
+import { tr } from '../i18n';
 
 /**
  * The end of a palette: recently used custom colours and a rainbow "+" that
@@ -70,10 +71,10 @@ export function CustomColors({
   return (
     <>
       {shown.map((c) => (
-        <button key={c} type="button" className={`${swatchClass}${c === value ? ' on' : ''}`} style={swatchStyle(c)} aria-label={`Свой цвет ${c}`} aria-pressed={c === value} title={c.toUpperCase()} onClick={() => onPick(c)} />
+        <button key={c} type="button" className={`${swatchClass}${c === value ? ' on' : ''}`} style={swatchStyle(c)} aria-label={tr('Свой цвет {p0}', { p0: c })} aria-pressed={c === value} title={c.toUpperCase()} onClick={() => onPick(c)} />
       ))}
-      <span className={`${swatchClass} custom-color`} title="Свой цвет…">
-        <input ref={input} type="color" aria-label="Свой цвет" defaultValue={isHexColor(value) ? value : '#2f54eb'} onPointerDown={(e) => e.stopPropagation()} />
+      <span className={`${swatchClass} custom-color`} title={tr("Свой цвет…")}>
+        <input ref={input} type="color" aria-label={tr("Свой цвет")} defaultValue={isHexColor(value) ? value : '#2f54eb'} onPointerDown={(e) => e.stopPropagation()} />
       </span>
     </>
   );

@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 import { useMemo, useState } from 'react';
 import { actions, canvasChildren, useStore } from '../model/store';
 import { HOME_ID, type BoardElement } from '../model/types';
@@ -26,10 +27,10 @@ export function TemplatePicker() {
   };
 
   return (
-    <aside className="template-picker panel" aria-label="Шаблоны" onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
+    <aside className="template-picker panel" aria-label={tr('Шаблоны')} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
       <header className="side-head">
-        <h2>Начать с шаблона</h2>
-        <button type="button" className="ibtn" aria-label="Скрыть" onClick={() => setDismissed(boardId)}>✕</button>
+        <h2>{tr('Начать с шаблона')}</h2>
+        <button type="button" className="ibtn" aria-label={tr('Скрыть')} onClick={() => setDismissed(boardId)}>✕</button>
       </header>
       <ul className="template-list">
         {(open ? BUILT_IN_TEMPLATES : BUILT_IN_TEMPLATES.slice(0, 2)).map((t) => (
@@ -40,20 +41,20 @@ export function TemplatePicker() {
             </button>
           </li>
         ))}
-        {open && custom.length > 0 && <li className="template-group">Ваши шаблоны</li>}
+        {open && custom.length > 0 && <li className="template-group">{tr('Ваши шаблоны')}</li>}
         {open &&
           custom.map((t) => (
             <li key={t.id}>
               <button type="button" className="template-item" onClick={() => actions.applyTemplate(t.id, boardId)}>
                 <span className="template-name">{t.title}</span>
-                <span className="template-desc">свой шаблон</span>
+                <span className="template-desc">{tr('свой шаблон')}</span>
               </button>
             </li>
           ))}
       </ul>
       {!open && (
         <button type="button" className="link-btn" style={{ margin: '0 12px 12px' }} onClick={() => setOpen(true)}>
-          Ещё шаблоны{custom.length ? ` и ваши (${custom.length})` : ''}…
+          {tr('Ещё шаблоны')}{custom.length ? tr(' и ваши ({p0})', { p0: custom.length }) : ''}…
         </button>
       )}
     </aside>

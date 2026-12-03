@@ -27,6 +27,7 @@ import { AiDialog } from './ai/AiDialog';
 import { FrameImageDialog } from './ai/FrameImage';
 import { AskBoardsDialog } from './ai/boardAi';
 import { AiSettingsDialog } from './ai/AiSettings';
+import { tr } from './i18n';
 
 function Toast() {
   const toast = useStore((s) => s.toast);
@@ -56,7 +57,7 @@ export function App() {
       .then(() => scheduleMediaCleanup())
       .catch((error) => {
         console.error(error);
-        actions.showToast('Не удалось открыть хранилище данных');
+        actions.showToast(tr('Не удалось открыть хранилище данных'));
       });
     const flush = () => void saveNow();
     const onHidden = () => document.visibilityState === 'hidden' && flush();
@@ -104,7 +105,7 @@ export function App() {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
-  if (!ready) return <div className="loading">Загрузка…</div>;
+  if (!ready) return <div className="loading">{tr("Загрузка…")}</div>;
   return (
     <div className={`app${presenting ? ' presenting' : ''}`}>
       {!presenting && <TopBar />}

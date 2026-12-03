@@ -3,6 +3,7 @@ import { nanoid } from 'nanoid';
 import { actions, useStore } from '../model/store';
 import type { TaskItem, TaskListElement } from '../model/types';
 import { IconTrash } from '../ui/icons';
+import { tr } from '../i18n';
 
 const dateFmt = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' });
 
@@ -10,8 +11,8 @@ function dueLabel(due: number) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const days = Math.round((due - today.getTime()) / 86_400_000);
-  if (days === 0) return 'сегодня';
-  if (days === 1) return 'завтра';
+  if (days === 0) return tr('сегодня');
+  if (days === 1) return tr('завтра');
   return dateFmt.format(due).replace('.', '');
 }
 
@@ -36,7 +37,7 @@ function StaticTasks({ element }: { element: TaskListElement }) {
       {element.showTitle && (
         <div className="tasks-head">
           <h3 className="tasks-title">{element.title}</h3>
-          <span className="tasks-count">{done} из {element.items.length}</span>
+          <span className="tasks-count">{tr('{p0} из {p1}', { p0: done, p1: element.items.length })}</span>
         </div>
       )}
       {element.showTitle && element.items.length > 0 && (
@@ -50,7 +51,7 @@ function StaticTasks({ element }: { element: TaskListElement }) {
             <input
               type="checkbox"
               checked={item.done}
-              aria-label={item.done ? 'Выполнено' : 'Не выполнено'}
+              aria-label={item.done ? 'Выполнено' : tr('Не выполнено')}
               onPointerDown={(e) => e.stopPropagation()}
               onChange={() => setItems(element.items.map((i) => (i.id === item.id ? { ...i, done: !i.done } : i)))}
             />
@@ -60,8 +61,8 @@ function StaticTasks({ element }: { element: TaskListElement }) {
               <button
                 type="button"
                 className="task-del"
-                aria-label="Удалить выполненную задачу"
-                title="Удалить выполненную задачу"
+                aria-label={tr("Удалить выполненную задачу")}
+                title={tr("Удалить выполненную задачу")}
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={() => setItems(element.items.filter((i) => i.id !== item.id))}
               >
@@ -135,7 +136,7 @@ function EditTasks({ element }: { element: TaskListElement }) {
     <div onPointerDown={(e) => e.stopPropagation()}>
       {element.showTitle && (
         <>
-          <label className="sr-only" htmlFor={`tl-${element.id}`}>Название списка</label>
+          <label className="sr-only" htmlFor={`tl-${element.id}`}>{tr("Название списка")}</label>
           <input
             id={`tl-${element.id}`}
             className="tasks-title-input"
@@ -158,8 +159,8 @@ function EditTasks({ element }: { element: TaskListElement }) {
       <ul className="tasks">
         {items.map((item, index) => (
           <li key={item.id} className={`task editing${item.done ? ' done' : ''}`} style={{ paddingLeft: item.indent * 24 }}>
-            <input type="checkbox" checked={item.done} aria-label="Выполнено" onChange={() => save(items.map((i) => (i.id === item.id ? { ...i, done: !i.done } : i)))} />
-            <label className="sr-only" htmlFor={`task-${item.id}`}>Задача</label>
+            <input type="checkbox" checked={item.done} aria-label={tr("Выполнено")} onChange={() => save(items.map((i) => (i.id === item.id ? { ...i, done: !i.done } : i)))} />
+            <label className="sr-only" htmlFor={`task-${item.id}`}>{tr("Задача")}</label>
             <input
               id={`task-${item.id}`}
               ref={(node) => {
@@ -168,13 +169,13 @@ function EditTasks({ element }: { element: TaskListElement }) {
               }}
               className="task-input"
               value={item.text}
-              placeholder="Новая задача"
+              placeholder={tr("Новая задача")}
               onFocus={() => setFocusId(item.id)}
               onChange={(e) => save(items.map((i) => (i.id === item.id ? { ...i, text: e.target.value } : i)))}
               onKeyDown={(e) => onKey(e, index)}
             />
-            <label className="due-picker" title="Срок">
-              <span className="sr-only">Срок задачи</span>
+            <label className="due-picker" title={tr("Срок")}>
+              <span className="sr-only">{tr("Срок задачи")}</span>
               <input
                 type="date"
                 value={toInputDate(item.due)}
@@ -183,12 +184,12 @@ function EditTasks({ element }: { element: TaskListElement }) {
                   save(items.map((i) => (i.id === item.id ? { ...i, due: e.target.value ? new Date(y, m - 1, d).getTime() : null } : i)));
                 }}
               />
-              {item.due ? <span className={dueClass(item)}>{dueLabel(item.due)}</span> : <span className="due add">срок</span>}
+              {item.due ? <span className={dueClass(item)}>{dueLabel(item.due)}</span> : <span className="due add">{tr("срок")}</span>}
             </label>
           </li>
         ))}
       </ul>
-      <div className="tasks-hint">Enter — новая задача · Tab — подзадача · Esc — готово</div>
+      <div className="tasks-hint">{tr("Enter — новая задача · Tab — подзадача · Esc — готово")}</div>
     </div>
   );
 }

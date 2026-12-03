@@ -9,6 +9,7 @@ import { isHexColor, labelTint, textOn } from './colors';
 const labelTag = (color: string): React.CSSProperties =>
   isHexColor(color) ? { background: color, color: textOn(color) } : { background: `var(--label-${color}-fg)`, color: 'var(--label-on)' };
 import { CustomColors } from './CustomColor';
+import { tr } from '../i18n';
 
 const COLORS: LabelColor[] = ['blue', 'orange', 'green', 'purple', 'pink', 'yellow', 'red', 'gray'];
 
@@ -70,20 +71,20 @@ export function LabelPicker() {
   };
 
   return (
-    <div ref={ref} className="label-picker panel" role="dialog" aria-label="Метки" style={{ left: Math.min(x, window.innerWidth - 300), top: Math.min(y, window.innerHeight - 380) }}>
+    <div ref={ref} className="label-picker panel" role="dialog" aria-label={tr("Метки")} style={{ left: Math.min(x, window.innerWidth - 300), top: Math.min(y, window.innerHeight - 380) }}>
       <form onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        <label className="sr-only" htmlFor="label-query">Найти или создать метку</label>
-        <input id="label-query" className="label-query" autoFocus value={query} placeholder="Найти или создать метку" onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') close(); }} />
+        <label className="sr-only" htmlFor="label-query">{tr("Найти или создать метку")}</label>
+        <input id="label-query" className="label-query" autoFocus value={query} placeholder={tr("Найти или создать метку")} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') close(); }} />
       </form>
       <ul className="label-list">
         {shown.map((l) => (
           <li key={l.id} className="label-row">
-            <input type="checkbox" checked={has(l.id)} aria-label={`Метка ${l.name}`} onChange={() => actions.toggleLabel(ids, l.id)} />
+            <input type="checkbox" checked={has(l.id)} aria-label={tr('Метка {p0}', { p0: l.name })} onChange={() => actions.toggleLabel(ids, l.id)} />
             <button
               type="button"
               className="label-dot"
-              aria-label="Сменить цвет"
-              title="Сменить цвет"
+              aria-label={tr("Сменить цвет")}
+              title={tr("Сменить цвет")}
               aria-expanded={coloring === l.id}
               style={{ background: labelTint(l.color).dot }}
               onClick={() => setColoring(coloring === l.id ? null : l.id)}
@@ -91,7 +92,7 @@ export function LabelPicker() {
             {renaming === l.id ? (
               <input
                 className="label-rename"
-                aria-label="Новое название"
+                aria-label={tr("Новое название")}
                 autoFocus
                 defaultValue={l.name}
                 onKeyDown={(e) => {
@@ -108,23 +109,23 @@ export function LabelPicker() {
                 }}
               />
             ) : (
-              <span className="label-name" onDoubleClick={() => setRenaming(l.id)} title="Двойной клик — переименовать">{l.name}</span>
+              <span className="label-name" onDoubleClick={() => setRenaming(l.id)} title={tr("Двойной клик — переименовать")}>{l.name}</span>
             )}
             <span className="label-usage">{usage[l.id] ?? 0}</span>
             <button
               type="button"
               className="task-del"
-              aria-label={`Удалить метку ${l.name}`}
-              title="Удалить метку отовсюду"
+              aria-label={tr('Удалить метку {p0}', { p0: l.name })}
+              title={tr("Удалить метку отовсюду")}
               onClick={async () => {
-                const ok = await confirmDialog({ title: `Удалить метку «${l.name}»?`, message: `Она исчезнет со всех карточек (${usage[l.id] ?? 0}).`, confirm: 'Удалить', danger: true });
+                const ok = await confirmDialog({ title: tr('Удалить метку «{p0}»?', { p0: l.name }), message: tr('Она исчезнет со всех карточек ({p0}).', { p0: usage[l.id] ?? 0 }), confirm: tr('Удалить'), danger: true });
                 if (ok) actions.deleteLabel(l.id);
               }}
             >
               ✕
             </button>
             {coloring === l.id && (
-              <span className="label-colors" role="group" aria-label={`Цвет метки ${l.name}`}>
+              <span className="label-colors" role="group" aria-label={tr('Цвет метки {p0}', { p0: l.name })}>
                 {COLORS.map((c) => (
                   <button key={c} type="button" className={`pb-swatch${l.color === c ? ' on' : ''}`} style={{ background: `var(--label-${c}-fg)` }} aria-label={c} aria-pressed={l.color === c} onClick={() => actions.updateLabel(l.id, { color: c })} />
                 ))}
@@ -136,11 +137,11 @@ export function LabelPicker() {
         {q && !exact && (
           <li>
             <button type="button" className="menu-item" onClick={submit}>
-              Создать метку «{query.trim()}»
+              {tr('Создать метку «{p0}»', { p0: query.trim() })}
             </button>
           </li>
         )}
-        {shown.length === 0 && !q && <li className="col-empty">Меток пока нет — введите название</li>}
+        {shown.length === 0 && !q && <li className="col-empty">{tr("Меток пока нет — введите название")}</li>}
       </ul>
     </div>
   );

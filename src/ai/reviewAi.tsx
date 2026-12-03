@@ -5,6 +5,7 @@ import { DEFAULT_WIDTH, type FileElement, type TaskItem, type VideoMarker } from
 import { freeSpot } from '../canvas/placement';
 import { openAiJob } from './AiDialog';
 import { checkTasks, tasksRequest, type TaskProposal } from './boardPrompts';
+import { tr } from '../i18n';
 
 /**
  * Video review comments as a to-do list on the board: either as they are
@@ -32,24 +33,24 @@ export function markersAsTasks(markers: VideoMarker[], tc: (seconds: number) => 
 export function markersForModel(markers: VideoMarker[], tc: (seconds: number) => string): string {
   return markers
     .filter((m) => m.text.trim())
-    .map((m) => `${tc(m.time)}${m.done ? ' (уже сделано)' : ''} — ${m.text.trim().replace(/\s+/g, ' ')}`)
+    .map((m) => tr('{p0}{p1} — {p2}', { p0: tc(m.time), p1: m.done ? ' (уже сделано)' : '', p2: m.text.trim().replace(/\s+/g, ' ') }))
     .join('\n');
 }
 
 export function reviewTasksAsIs(file: FileElement, markers: VideoMarker[], tc: (seconds: number) => string) {
   const items = markersAsTasks(markers, tc);
-  if (!items.length) return actions.showToast('В комментариях нет текста');
-  placeTasks(file, `Правки: ${file.name}`, items);
-  actions.showToast(`Список задач (${items.length}) добавлен на доску рядом с видео`);
+  if (!items.length) return actions.showToast(tr('В комментариях нет текста'));
+  placeTasks(file, tr('Правки: {p0}', { p0: file.name }), items);
+  actions.showToast(tr('Список задач ({p0}) добавлен на доску рядом с видео', { p0: items.length }));
 }
 
 export function reviewTasksWithAi(file: FileElement, markers: VideoMarker[], tc: (seconds: number) => string) {
   const open = markers.filter((m) => m.text.trim());
-  if (!open.length) return actions.showToast('В комментариях нет текста');
+  if (!open.length) return actions.showToast(tr('В комментариях нет текста'));
   const known = new Set(open.map((m) => tc(m.time)));
   openAiJob<{ tasks: TaskProposal[] }>({
-    title: 'Комментарии → список правок',
-    sends: `комментарии к «${file.name}» с таймкодами (${open.length}); само видео не отправляется`,
+    title: tr('Комментарии → список правок'),
+    sends: tr('комментарии к «{p0}» с таймкодами ({p1}); само видео не отправляется', { p0: file.name, p1: open.length }),
     request: tasksRequest(file.name, markersForModel(markers, tc)),
     wide: true,
     Result: ({ answer, close }) => <TasksResult file={file} tasks={checkTasks(answer.data?.tasks, known)} close={close} />,
@@ -61,15 +62,15 @@ function TasksResult({ file, tasks, close }: { file: FileElement; tasks: TaskPro
   if (!tasks.length) {
     return (
       <>
-        <p>Модель не нашла в комментариях того, что нужно сделать.</p>
-        <footer className="modal-foot"><button type="button" className="btn-accent" onClick={close}>Закрыть</button></footer>
+        <p>{tr("Модель не нашла в комментариях того, что нужно сделать.")}</p>
+        <footer className="modal-foot"><button type="button" className="btn-accent" onClick={close}>{tr("Закрыть")}</button></footer>
       </>
     );
   }
   return (
     <>
-      <p>Правок: {tasks.length}. Отметьте, что взять в список задач. Он появится на доске рядом с видео.</p>
-      <ul className="ai-check-list" aria-label="Предложенные правки">
+      <p>{tr('Правок: {p0}. Отметьте, что взять в список задач. Он появится на доске рядом с видео.', { p0: tasks.length })}</p>
+      <ul className="ai-check-list" aria-label={tr("Предложенные правки")}>
         {tasks.map((t, i) => (
           <li key={i}>
             <input
@@ -91,7 +92,7 @@ function TasksResult({ file, tasks, close }: { file: FileElement; tasks: TaskPro
         ))}
       </ul>
       <footer className="modal-foot">
-        <button type="button" className="ibtn wide" onClick={close}>Не создавать</button>
+        <button type="button" className="ibtn wide" onClick={close}>{tr("Не создавать")}</button>
         <button
           type="button"
           className="btn-accent"
@@ -99,12 +100,12 @@ function TasksResult({ file, tasks, close }: { file: FileElement; tasks: TaskPro
           onClick={() => {
             const live = useStore.getState().elements[file.id];
             const items = tasks.filter((_, i) => picked.has(i)).map((t) => item(t.timecodes.length ? `${t.timecodes.join(', ')} — ${t.text}` : t.text));
-            placeTasks(live?.type === 'FILE' ? live : file, `Правки: ${file.name}`, items);
-            actions.showToast(`Список правок (${items.length}) добавлен на доску рядом с видео`);
+            placeTasks(live?.type === 'FILE' ? live : file, tr('Правки: {p0}', { p0: file.name }), items);
+            actions.showToast(tr('Список правок ({p0}) добавлен на доску рядом с видео', { p0: items.length }));
             close();
           }}
         >
-          Создать список задач ({picked.size})
+          {tr('Создать список задач ({p0})', { p0: picked.size })}
         </button>
       </footer>
     </>

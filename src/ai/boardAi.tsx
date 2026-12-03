@@ -19,8 +19,9 @@ import { imageForModel } from './images';
 import { markdownToDoc } from './markdown';
 import { ask, type AiAnswer } from './run';
 import { costOf, useAiSettings, type Usage } from './settings';
+import { tr, trCount } from '../i18n';
 
-const copy = (text: string) => navigator.clipboard.writeText(text).then(() => actions.showToast('Скопировано'), () => actions.showToast('Не удалось скопировать'));
+const copy = (text: string) => navigator.clipboard.writeText(text).then(() => actions.showToast(tr('Скопировано')), () => actions.showToast(tr('Не удалось скопировать')));
 
 const state = () => useStore.getState();
 
@@ -37,12 +38,7 @@ function scope(): { boardId: string; all: ZElement[]; selected: ZElement[]; pick
 }
 
 const withText = (e: ZElement) => !['LINE', 'DRAWING', 'COLUMN', 'BOARD', 'ALIAS', 'LABEL'].includes(e.type) && !!elementText(e).trim();
-const plural = (n: number, one: string, few: string, many: string) => {
-  const m10 = n % 10;
-  const m100 = n % 100;
-  return `${n} ${m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many}`;
-};
-const cards = (n: number) => plural(n, 'карточка', 'карточки', 'карточек');
+const cards = (n: number) => trCount(n, 'карточка|карточки|карточек');
 
 // ---------- ask the boards ----------
 
@@ -50,8 +46,8 @@ export const useAskBoards = create<{ open: boolean; history: Turn[] }>(() => ({ 
 
 function startAsk(question: string, history: Turn[]) {
   openAiJob<null>({
-    title: 'Спросить доски',
-    sends: 'ваш вопрос и те карточки, которые ИИ найдёт на ваших досках поиском и прочитает, чтобы ответить',
+    title: tr('Спросить доски'),
+    sends: tr('ваш вопрос и те карточки, которые ИИ найдёт на ваших досках поиском и прочитает, чтобы ответить'),
     request: { system: ASK_SYSTEM, prompt: question },
     wide: true,
     run: (hooks) => askBoards(question, history, hooks),
@@ -74,7 +70,7 @@ function AskResult({ question, history, answer, close }: { question: string; his
         className="ai-answer"
         onCard={(id) => {
           const element = state().elements[id];
-          if (!element) return actions.showToast('Этой карточки уже нет');
+          if (!element) return actions.showToast(tr('Этой карточки уже нет'));
           close();
           reveal(element);
         }}
@@ -86,12 +82,12 @@ function AskResult({ question, history, answer, close }: { question: string; his
           follow();
         }}
       >
-        <input aria-label="Уточняющий вопрос" placeholder="Уточнить или спросить ещё…" value={next} onChange={(e) => setNext(e.target.value)} onKeyDown={(e) => e.stopPropagation()} />
-        <button type="submit" className="btn-accent" disabled={!next.trim()}>Спросить</button>
+        <input aria-label={tr("Уточняющий вопрос")} placeholder={tr("Уточнить или спросить ещё…")} value={next} onChange={(e) => setNext(e.target.value)} onKeyDown={(e) => e.stopPropagation()} />
+        <button type="submit" className="btn-accent" disabled={!next.trim()}>{tr("Спросить")}</button>
       </form>
       <footer className="modal-foot">
-        <button type="button" className="ibtn wide" onClick={() => void copy(answer.text.replace(/\s*\[\[[\w-]+\]\]/g, ''))}>Копировать ответ</button>
-        <button type="button" className="ibtn wide" onClick={close}>Закрыть</button>
+        <button type="button" className="ibtn wide" onClick={() => void copy(answer.text.replace(/\s*\[\[[\w-]+\]\]/g, ''))}>{tr("Копировать ответ")}</button>
+        <button type="button" className="ibtn wide" onClick={close}>{tr("Закрыть")}</button>
       </footer>
     </>
   );
@@ -115,18 +111,18 @@ export function AskBoardsDialog() {
     <div className="modal-backdrop ai-backdrop" onPointerDown={(e) => e.target === e.currentTarget && close()}>
       <div className="modal panel ai-dialog" role="dialog" aria-modal="true" aria-labelledby="ask-title" onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') close(); }}>
         <header className="modal-head">
-          <h2 id="ask-title"><IconSparkle size={17} /> Спросить доски</h2>
-          <button type="button" className="ibtn" aria-label="Закрыть" onClick={close}>✕</button>
+          <h2 id="ask-title"><IconSparkle size={17} /> {tr("Спросить доски")}</h2>
+          <button type="button" className="ibtn" aria-label={tr("Закрыть")} onClick={close}>✕</button>
         </header>
         <div className="modal-body">
-          <p>Задайте вопрос по всему, что есть на ваших досках. ИИ сам найдёт нужные карточки и ответит со ссылками на них.</p>
+          <p>{tr("Задайте вопрос по всему, что есть на ваших досках. ИИ сам найдёт нужные карточки и ответит со ссылками на них.")}</p>
           <textarea
             ref={input}
             className="ai-ask"
             autoFocus
             rows={3}
-            aria-label="Вопрос"
-            placeholder="Например: где у меня референсы по свету для ночных сцен? Что осталось сделать по ролику про маяк?"
+            aria-label={tr("Вопрос")}
+            placeholder={tr("Например: где у меня референсы по свету для ночных сцен? Что осталось сделать по ролику про маяк?")}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             onKeyDown={(e) => {
@@ -137,8 +133,8 @@ export function AskBoardsDialog() {
             }}
           />
           <footer className="modal-foot">
-            <button type="button" className="ibtn wide" onClick={close}>Отмена</button>
-            <button type="button" className="btn-accent" disabled={!question.trim()} onClick={submit}>Спросить</button>
+            <button type="button" className="ibtn wide" onClick={close}>{tr("Отмена")}</button>
+            <button type="button" className="btn-accent" disabled={!question.trim()} onClick={submit}>{tr("Спросить")}</button>
           </footer>
         </div>
       </div>
@@ -164,41 +160,41 @@ function summarize() {
   const { boardId, all, selected, picked } = scope();
   const elements = state().elements;
   const targets = (picked ? selected : all).filter(withText);
-  if (!targets.length) return actions.showToast(picked ? 'В выделенном нет текста' : 'На доске пока нечего пересказывать');
+  if (!targets.length) return actions.showToast(picked ? 'В выделенном нет текста' : tr('На доске пока нечего пересказывать'));
   const board = elements[boardId];
-  const title = board?.type === 'BOARD' ? board.title : 'Доска';
+  const title = board?.type === 'BOARD' ? board.title : tr('Доска');
   const material = boardForModel(elements, boardId, picked ? new Set(selected.map((e) => e.id)) : undefined);
   openAiJob<null>({
-    title: picked ? 'Сводка выделенного' : 'Сводка доски',
-    sends: picked ? `текст выделенных карточек (${targets.length}) с доски «${title}»` : `текст всех карточек доски «${title}» (${targets.length})`,
+    title: picked ? 'Сводка выделенного' : tr('Сводка доски'),
+    sends: picked ? tr('текст выделенных карточек ({p0}) с доски «{p1}»', { p0: targets.length, p1: title }) : tr('текст всех карточек доски «{p0}» ({p1})', { p0: title, p1: targets.length }),
     request: summaryRequest(material, !picked),
     wide: true,
     Result: ({ answer, close }) => (
       <>
         <Markdown text={answer.text} className="ai-answer" />
         <footer className="modal-foot">
-          <button type="button" className="ibtn wide" onClick={() => void copy(answer.text)}>Копировать</button>
+          <button type="button" className="ibtn wide" onClick={() => void copy(answer.text)}>{tr("Копировать")}</button>
           <button
             type="button"
             className="ibtn wide"
             onClick={() => {
               insertNear({ type: 'CARD', content: markdownToDoc(answer.text), color: 'yellow' }, DEFAULT_WIDTH.CARD, 30);
-              actions.showToast('Сводка добавлена заметкой справа на доске');
+              actions.showToast(tr('Сводка добавлена заметкой справа на доске'));
               close();
             }}
           >
-            Заметкой на доску
+            {tr("Заметкой на доску")}
           </button>
           <button
             type="button"
             className="btn-accent"
             onClick={() => {
-              insertNear({ ...newDocumentFields(), title: `Сводка · ${title}`, content: markdownToDoc(answer.text) }, DEFAULT_WIDTH.DOCUMENT, 12);
-              actions.showToast('Сводка сохранена документом справа на доске');
+              insertNear({ ...newDocumentFields(), title: tr('Сводка · {p0}', { p0: title }), content: markdownToDoc(answer.text) }, DEFAULT_WIDTH.DOCUMENT, 12);
+              actions.showToast(tr('Сводка сохранена документом справа на доске'));
               close();
             }}
           >
-            Документом на доску
+            {tr("Документом на доску")}
           </button>
         </footer>
       </>
@@ -218,13 +214,13 @@ function looseNotes(): ZElement[] {
 
 function arrange() {
   const notes = looseNotes();
-  if (notes.length < 3) return actions.showToast('Нужно хотя бы три заметки вне колонок — выделите их или снимите выделение, чтобы взять все');
+  if (notes.length < 3) return actions.showToast(tr('Нужно хотя бы три заметки вне колонок — выделите их или снимите выделение, чтобы взять все'));
   const { boardId } = scope();
   const elements = state().elements;
   const ids = new Set(notes.map((n) => n.id));
   openAiJob<{ groups: Group[] }>({
-    title: 'Разложить по колонкам',
-    sends: `текст ${plural(notes.length, 'заметки', 'заметок', 'заметок')} с этой доски`,
+    title: tr('Разложить по колонкам'),
+    sends: tr('текст {p0} с этой доски', { p0: trCount(notes.length, 'заметка|заметки|заметок') }),
     request: arrangeRequest(boardForModel(elements, boardId, ids), notes.length),
     wide: true,
     Result: ({ answer, close }) => <ArrangeResult groups={checkGroups(answer.data?.groups, ids)} total={notes.length} close={close} />,
@@ -238,8 +234,8 @@ function ArrangeResult({ groups, total, close }: { groups: Group[]; total: numbe
   if (!groups.length) {
     return (
       <>
-        <p>Модель не смогла разложить заметки. Попробуйте ещё раз.</p>
-        <footer className="modal-foot"><button type="button" className="btn-accent" onClick={close}>Закрыть</button></footer>
+        <p>{tr("Модель не смогла разложить заметки. Попробуйте ещё раз.")}</p>
+        <footer className="modal-foot"><button type="button" className="btn-accent" onClick={close}>{tr("Закрыть")}</button></footer>
       </>
     );
   }
@@ -266,18 +262,18 @@ function ArrangeResult({ groups, total, close }: { groups: Group[]; total: numbe
       const firstColumn = state().elements[made[0]];
       if (firstColumn) centreOn(firstColumn.x + (made.length * (DEFAULT_WIDTH.COLUMN + 3)) / 2, firstColumn.y);
     }
-    actions.showToast(`Заметки разложены по колонкам: ${made.length}. Отменить — ⌘Z`);
+    actions.showToast(tr('Заметки разложены по колонкам: {p0}. Отменить — ⌘Z', { p0: made.length }));
     close();
   };
   return (
     <>
       <p>
-        Колонок: {groups.length}, заметок в них: {placed} из {total}. Названия можно поправить. Колонки появятся справа от содержимого доски; заметки переедут в них.
+        {tr('Колонок: {p0}, заметок в них: {p1} из {p2}. Названия можно поправить. Колонки появятся справа от содержимого доски; заметки переедут в них.', { p0: groups.length, p1: placed, p2: total })}
       </p>
-      <ul className="ai-check-list" aria-label="Предложенные колонки">
+      <ul className="ai-check-list" aria-label={tr("Предложенные колонки")}>
         {groups.map((g, i) => (
           <li key={i} style={{ display: 'block' }}>
-            <input className="ai-group-title" aria-label={`Название колонки ${i + 1}`} value={titles[i]} onChange={(e) => setTitles(titles.map((t, k) => (k === i ? e.target.value : t)))} onKeyDown={(e) => e.stopPropagation()} />
+            <input className="ai-group-title" aria-label={tr('Название колонки {p0}', { p0: i + 1 })} value={titles[i]} onChange={(e) => setTitles(titles.map((t, k) => (k === i ? e.target.value : t)))} onKeyDown={(e) => e.stopPropagation()} />
             <ul className="ai-group-notes">
               {g.ids.map((id) => (
                 <li key={id}>{elements[id] ? shortName(elements[id]) : '—'}</li>
@@ -287,8 +283,8 @@ function ArrangeResult({ groups, total, close }: { groups: Group[]; total: numbe
         ))}
       </ul>
       <footer className="modal-foot">
-        <button type="button" className="ibtn wide" onClick={close}>Оставить как есть</button>
-        <button type="button" className="btn-accent" onClick={apply}>Разложить</button>
+        <button type="button" className="ibtn wide" onClick={close}>{tr("Оставить как есть")}</button>
+        <button type="button" className="btn-accent" onClick={apply}>{tr("Разложить")}</button>
       </footer>
     </>
   );
@@ -300,12 +296,12 @@ function suggestLabels() {
   const { boardId, all, selected, picked } = scope();
   const elements = state().elements;
   const targets = (picked ? selected : all.filter((e) => e.type === 'CARD')).filter(withText);
-  if (targets.length < 2) return actions.showToast('Нужно хотя бы две карточки с текстом');
+  if (targets.length < 2) return actions.showToast(tr('Нужно хотя бы две карточки с текстом'));
   const ids = new Set(targets.map((t) => t.id));
   const existing = allLabels(elements);
   openAiJob<{ labels: LabelProposal[] }>({
-    title: 'Предложить метки',
-    sends: `текст ${plural(targets.length, 'карточки', 'карточек', 'карточек')} с этой доски и названия ваших меток`,
+    title: tr('Предложить метки'),
+    sends: tr('текст {p0} с этой доски и названия ваших меток', { p0: trCount(targets.length, 'карточка|карточки|карточек') }),
     request: labelsRequest(boardForModel(elements, boardId, ids), existing.map((l) => l.name)),
     wide: true,
     Result: ({ answer, close }) => <LabelsResult proposals={answer.data?.labels} ids={ids} close={close} />,
@@ -330,8 +326,8 @@ function LabelsResult({ proposals, ids, close }: { proposals: LabelProposal[] | 
   if (!labels.length) {
     return (
       <>
-        <p>Новых меток не нашлось: подходящие уже стоят.</p>
-        <footer className="modal-foot"><button type="button" className="btn-accent" onClick={close}>Закрыть</button></footer>
+        <p>{tr("Новых меток не нашлось: подходящие уже стоят.")}</p>
+        <footer className="modal-foot"><button type="button" className="btn-accent" onClick={close}>{tr("Закрыть")}</button></footer>
       </>
     );
   }
@@ -348,13 +344,13 @@ function LabelsResult({ proposals, ids, close }: { proposals: LabelProposal[] | 
         count++;
       });
     });
-    actions.showToast(`Меток поставлено: ${count}. Отменить — ⌘Z`);
+    actions.showToast(tr('Меток поставлено: {p0}. Отменить — ⌘Z', { p0: count }));
     close();
   };
   return (
     <>
-      <p>Отметьте метки, которые поставить. Цвет и название метки потом можно поменять в окне «Метки».</p>
-      <ul className="ai-check-list" aria-label="Предложенные метки">
+      <p>{tr("Отметьте метки, которые поставить. Цвет и название метки потом можно поменять в окне «Метки».")}</p>
+      <ul className="ai-check-list" aria-label={tr("Предложенные метки")}>
         {labels.map((l, i) => (
           <li key={l.name}>
             <input
@@ -369,7 +365,7 @@ function LabelsResult({ proposals, ids, close }: { proposals: LabelProposal[] | 
               })}
             />
             <label htmlFor={`ai-label-${i}`} className="grow">
-              <b>{l.known?.name ?? l.name}</b> <span className="sub">· {l.known ? 'уже есть' : 'новая'} · {cards(l.ids.length)}</span>
+              <b>{l.known?.name ?? l.name}</b> <span className="sub">· {l.known ? 'уже есть' : tr('новая')} · {cards(l.ids.length)}</span>
               <br />
               <span className="sub">{l.ids.slice(0, 4).map((id) => (elements[id] ? shortName(elements[id]) : '')).filter(Boolean).join(' · ')}{l.ids.length > 4 ? ' …' : ''}</span>
             </label>
@@ -377,8 +373,8 @@ function LabelsResult({ proposals, ids, close }: { proposals: LabelProposal[] | 
         ))}
       </ul>
       <footer className="modal-foot">
-        <button type="button" className="ibtn wide" onClick={close}>Не ставить</button>
-        <button type="button" className="btn-accent" disabled={!picked.size} onClick={apply}>Поставить метки ({picked.size})</button>
+        <button type="button" className="ibtn wide" onClick={close}>{tr("Не ставить")}</button>
+        <button type="button" className="btn-accent" disabled={!picked.size} onClick={apply}>{tr('Поставить метки ({p0})', { p0: picked.size })}</button>
       </footer>
     </>
   );
@@ -399,12 +395,12 @@ function imagesToDescribe(): { images: ImageElement[]; skipped: number } {
 
 export function describeImages(only?: ImageElement[]) {
   const { images, skipped } = only ? { images: only, skipped: 0 } : imagesToDescribe();
-  if (!images.length) return actions.showToast(skipped ? 'У всех картинок на доске уже есть описание. Выделите картинку, чтобы описать её заново' : 'На доске нет картинок — выделите их или снимите выделение');
+  if (!images.length) return actions.showToast(skipped ? 'У всех картинок на доске уже есть описание. Выделите картинку, чтобы описать её заново' : tr('На доске нет картинок — выделите их или снимите выделение'));
   type Described = { id: string; note: ImageNote | null; error?: string };
   openAiJob<Described[]>({
-    title: images.length === 1 ? 'Описать картинку' : 'Описать картинки',
-    sends: `${plural(images.length, 'картинка', 'картинки', 'картинок')} с этой доски (уменьшенные копии)`,
-    request: { system: IMAGE_SYSTEM, prompt: 'Опиши это изображение.', schema: IMAGE_SCHEMA },
+    title: images.length === 1 ? 'Описать картинку' : tr('Описать картинки'),
+    sends: tr('{p0} с этой доски (уменьшенные копии)', { p0: trCount(images.length, 'картинка|картинки|картинок') }),
+    request: { system: IMAGE_SYSTEM, prompt: tr('Опиши это изображение.'), schema: IMAGE_SCHEMA },
     approxTokens: images.length * TOKENS_PER_IMAGE,
     wide: true,
     run: async (hooks) => {
@@ -419,7 +415,7 @@ export function describeImages(only?: ImageElement[]) {
           if (hooks.signal?.aborted) return;
           try {
             const picture = await imageForModel(image.media);
-            const answer = await ask<ImageNote>({ system: IMAGE_SYSTEM, prompt: 'Опиши это изображение.', images: [picture], schema: IMAGE_SCHEMA, effort: 'low', maxTokens: 4000 }, { signal: hooks.signal });
+            const answer = await ask<ImageNote>({ system: IMAGE_SYSTEM, prompt: tr('Опиши это изображение.'), images: [picture], schema: IMAGE_SCHEMA, effort: 'low', maxTokens: 4000 }, { signal: hooks.signal });
             out.push({ id: image.id, note: checkImageNote(answer.data) });
             usage.input_tokens += answer.usage.input_tokens;
             usage.output_tokens += answer.usage.output_tokens;
@@ -431,10 +427,10 @@ export function describeImages(only?: ImageElement[]) {
             const e = error as { kind?: string; message?: string };
             // A problem with the key or the connection stops the whole batch; one bad picture does not.
             if (e.kind === 'cancelled' || e.kind === 'auth' || e.kind === 'no-key' || e.kind === 'network' || (e.kind === 'rate' && !out.some((o) => o.note))) throw error;
-            out.push({ id: image.id, note: null, error: e.message ?? 'не удалось' });
+            out.push({ id: image.id, note: null, error: e.message ?? tr('не удалось') });
           }
           done++;
-          if (images.length > 1) hooks.onStatus(`Готово ${done} из ${images.length}`);
+          if (images.length > 1) hooks.onStatus(tr('Готово {p0} из {p1}', { p0: done, p1: images.length }));
         }
       };
       await Promise.all(Array.from({ length: Math.min(3, images.length) }, worker));
@@ -454,8 +450,8 @@ function ImagesResult({ described, close }: { described: { id: string; note: Ima
   if (!good.length) {
     return (
       <>
-        <p className="mn-warn">Не удалось описать {described.length === 1 ? 'картинку' : 'картинки'}{described[0]?.error ? `: ${described[0].error}` : '.'}</p>
-        <footer className="modal-foot"><button type="button" className="btn-accent" onClick={close}>Закрыть</button></footer>
+        <p className="mn-warn">Не удалось описать {described.length === 1 ? 'картинку' : tr('картинки')}{described[0]?.error ? `: ${described[0].error}` : '.'}</p>
+        <footer className="modal-foot"><button type="button" className="btn-accent" onClick={close}>{tr("Закрыть")}</button></footer>
       </>
     );
   }
@@ -467,16 +463,16 @@ function ImagesResult({ described, close }: { described: { id: string; note: Ima
         .filter((x): x is { d: (typeof good)[number]; image: ImageElement } => x.image?.type === 'IMAGE')
         .map(({ d, image }) => updateOp(image, { aiText: imageSearchText(d.note!), ...(captions && !image.caption.trim() && d.note!.description ? { caption: d.note!.description, showCaption: true } : {}) })),
     );
-    actions.showToast(`Описания сохранены: ${good.length}. Теперь эти картинки находятся поиском`);
+    actions.showToast(tr('Описания сохранены: {p0}. Теперь эти картинки находятся поиском', { p0: good.length }));
     close();
   };
   return (
     <>
       <p>
-        Описано: {good.length}
-        {failed ? `, не получилось: ${failed}` : ''}. Описание и текст с картинки сохранятся при ней, и поиск по доскам начнёт их находить.
+        {tr('Описано: {p0}', { p0: good.length })}
+        {failed ? tr(', не получилось: {p0}', { p0: failed }) : ''}. Описание и текст с картинки сохранятся при ней, и поиск по доскам начнёт их находить.
       </p>
-      <ul className="ai-check-list" aria-label="Описания картинок">
+      <ul className="ai-check-list" aria-label={tr("Описания картинок")}>
         {good.map((d) => (
           <li key={d.id} style={{ display: 'block' }}>
             <b>{(elements[d.id] as ImageElement).name}</b>
@@ -485,18 +481,18 @@ function ImagesResult({ described, close }: { described: { id: string; note: Ima
             {d.note!.text && (
               <>
                 <br />
-                <span className="sub">Текст на картинке: {d.note!.text.length > 220 ? `${d.note!.text.slice(0, 219)}…` : d.note!.text}</span>
+                <span className="sub">{tr('Текст на картинке: {p0}', { p0: d.note!.text.length > 220 ? `${d.note!.text.slice(0, 219)}…` : d.note!.text })}</span>
               </>
             )}
           </li>
         ))}
       </ul>
       <label className="mn-check">
-        <input type="checkbox" checked={captions} onChange={(e) => setCaptions(e.target.checked)} /> Поставить описание подписью там, где подписи нет
+        <input type="checkbox" checked={captions} onChange={(e) => setCaptions(e.target.checked)} /> {tr('Поставить описание подписью там, где подписи нет')}
       </label>
       <footer className="modal-foot">
-        <button type="button" className="ibtn wide" onClick={close}>Не сохранять</button>
-        <button type="button" className="btn-accent" onClick={apply}>Сохранить описания</button>
+        <button type="button" className="ibtn wide" onClick={close}>{tr("Не сохранять")}</button>
+        <button type="button" className="btn-accent" onClick={apply}>{tr("Сохранить описания")}</button>
       </footer>
     </>
   );
@@ -511,10 +507,10 @@ export function boardAiItems(): BoardAiItem[] {
   const notes = looseNotes().length;
   const pictures = (picked ? selected : all).filter((e) => e.type === 'IMAGE').length;
   return [
-    { label: 'Спросить доски…', hint: 'Вопрос по всем доскам; ответ со ссылками на карточки', run: () => useAskBoards.setState({ open: true }) },
-    { label: picked ? `Сводка выделенного (${texts})` : 'Сводка доски', hint: 'Главное из карточек — заметкой или документом', disabled: !texts, run: summarize },
-    { label: picked ? `Разложить выделенные заметки (${notes})` : 'Разложить заметки по колонкам', hint: notes >= 3 ? `Соберёт ${plural(notes, 'заметку', 'заметки', 'заметок')} вне колонок в колонки по смыслу` : 'Нужно хотя бы три заметки вне колонок', disabled: notes < 3, run: arrange },
-    { label: 'Предложить метки', hint: picked ? `Для выделенных карточек (${texts})` : 'Для заметок этой доски', disabled: texts < 2, run: suggestLabels },
-    { label: pictures === 1 ? 'Описать картинку' : 'Описать картинки', hint: pictures ? `Что на ${pictures === 1 ? 'картинке' : `картинках (${pictures})`} и текст с них — чтобы находить поиском` : 'На доске нет картинок', disabled: !pictures, run: () => describeImages() },
+    { label: tr('Спросить доски…'), hint: tr('Вопрос по всем доскам; ответ со ссылками на карточки'), run: () => useAskBoards.setState({ open: true }) },
+    { label: picked ? tr('Сводка выделенного ({p0})', { p0: texts }) : tr('Сводка доски'), hint: tr('Главное из карточек — заметкой или документом'), disabled: !texts, run: summarize },
+    { label: picked ? tr('Разложить выделенные заметки ({p0})', { p0: notes }) : tr('Разложить заметки по колонкам'), hint: notes >= 3 ? tr('Соберёт {p0} вне колонок в колонки по смыслу', { p0: trCount(notes, 'заметку|заметки|заметок') }) : tr('Нужно хотя бы три заметки вне колонок'), disabled: notes < 3, run: arrange },
+    { label: tr('Предложить метки'), hint: picked ? tr('Для выделенных карточек ({p0})', { p0: texts }) : tr('Для заметок этой доски'), disabled: texts < 2, run: suggestLabels },
+    { label: pictures === 1 ? tr('Описать картинку') : tr('Описать картинки'), hint: pictures ? tr('Что на {p0} и текст с них — чтобы находить поиском', { p0: pictures === 1 ? tr('картинке') : tr('картинках ({p0})', { p0: pictures }) }) : tr('На доске нет картинок'), disabled: !pictures, run: () => describeImages() },
   ];
 }

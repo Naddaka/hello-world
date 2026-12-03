@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { IconSparkle } from '../ui/icons';
 import { openAiSettings } from './settings';
+import { tr } from '../i18n';
 
 export interface BoardAiItem {
   label: string;
@@ -14,7 +15,7 @@ export function BoardAiMenu({ items }: { items: () => BoardAiItem[] }) {
   const [open, setOpen] = useState(false);
   return (
     <div style={{ position: 'relative' }}>
-      <button type="button" className="ibtn ai-btn" aria-label="ИИ" title="ИИ: спросить доски, сводка, метки…" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" className="ibtn ai-btn" aria-label={tr("ИИ")} title={tr("ИИ: спросить доски, сводка, метки…")} aria-expanded={open} onClick={() => setOpen(!open)}>
         <IconSparkle size={17} />
       </button>
       {open && (
@@ -44,7 +45,7 @@ export function BoardAiMenu({ items }: { items: () => BoardAiItem[] }) {
               openAiSettings();
             }}
           >
-            Настройки ИИ…
+            {tr("Настройки ИИ…")}
           </button>
         </div>
       )}

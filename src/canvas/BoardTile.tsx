@@ -4,18 +4,18 @@ import { useState } from 'react';
 import { actions } from '../model/store';
 import type { BoardElement } from '../model/types';
 import { IconBoard, IconShortcut } from '../ui/icons';
-import { plural } from '../ui/plural';
 import { boardTint } from '../ui/colors';
+import { tr, trCount } from '../i18n';
 
 function TitleInput({ element }: { element: BoardElement }) {
   const [value, setValue] = useState(element.title);
   const finish = (save: boolean) => {
-    if (save) actions.update(element.id, { title: value.trim() || 'Без названия' });
+    if (save) actions.update(element.id, { title: value.trim() || tr('Без названия') });
     actions.setEditing(null);
   };
   return (
     <>
-      <label className="sr-only" htmlFor={`title-${element.id}`}>Название доски</label>
+      <label className="sr-only" htmlFor={`title-${element.id}`}>{tr("Название доски")}</label>
       <input
         id={`title-${element.id}`}
         className="tile-input"
@@ -38,7 +38,7 @@ function TitleInput({ element }: { element: BoardElement }) {
 export function BoardTile({ element, selected, editing, dropActive, count, compact = false, shortcut = false }: { element: BoardElement; selected: boolean; editing: boolean; dropActive: boolean; count: number; compact?: boolean; shortcut?: boolean }) {
   const t = boardTint(element.color);
   const badge = shortcut && (
-    <span className="shortcut-badge" title="Ярлык: ведёт на доску в другом месте" aria-label="Ярлык">
+    <span className="shortcut-badge" title={tr("Ярлык: ведёт на доску в другом месте")} aria-label={tr("Ярлык")}>
       <IconShortcut size={12} />
     </span>
   );
@@ -52,7 +52,7 @@ export function BoardTile({ element, selected, editing, dropActive, count, compa
         </span>
         <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
           {editing ? <TitleInput element={element} /> : <span className="tile-row-title">{element.title}</span>}
-          <span className="tile-meta" style={{ marginTop: 0 }}>{count} {plural(count)}</span>
+          <span className="tile-meta" style={{ marginTop: 0 }}>{count} {trCount(count, 'карточка|карточки|карточек')}</span>
         </span>
       </div>
     );
@@ -64,7 +64,7 @@ export function BoardTile({ element, selected, editing, dropActive, count, compa
         {badge}
       </div>
       {editing && !shortcut ? <TitleInput element={element} /> : <TileTitle text={element.title} />}
-      <div className="tile-meta">{element.isTemplate ? 'Шаблон · ' : ''}{count} {plural(count)}</div>
+      <div className="tile-meta">{element.isTemplate ? 'Шаблон · ' : ''}{count} {trCount(count, 'карточка|карточки|карточек')}</div>
     </div>
   );
 }

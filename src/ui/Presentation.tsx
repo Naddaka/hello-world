@@ -4,6 +4,7 @@ import { actions, useStore } from '../model/store';
 import { GRID } from '../model/types';
 import { isTauri } from '../storage/repo';
 import { setCamera, sizes } from '../canvas/runtime';
+import { tr } from '../i18n';
 
 const KEY = 'zadum.presentation';
 
@@ -89,12 +90,12 @@ export function PresentBar() {
     remember();
   };
   return (
-    <div className="present-bar panel" role="toolbar" aria-label="Презентация">
-      {back && <button type="button" className="link-btn" onClick={() => actions.goBack()}>← Назад</button>}
-      <label><input type="checkbox" checked={preventEdit} onChange={() => toggle('preventEdit')} /> Запретить редактирование</label>
-      <label><input type="checkbox" checked={focusOnClick} onChange={() => toggle('focusOnClick')} /> Фокус по клику</label>
-      <label><input type="checkbox" checked={hideComments} onChange={() => toggle('hideComments')} /> Скрыть комментарии</label>
-      <button type="button" className="btn-accent" onClick={stopPresenting}>Завершить (Esc)</button>
+    <div className="present-bar panel" role="toolbar" aria-label={tr("Презентация")}>
+      {back && <button type="button" className="link-btn" onClick={() => actions.goBack()}>{tr("← Назад")}</button>}
+      <label><input type="checkbox" checked={preventEdit} onChange={() => toggle('preventEdit')} /> {tr("Запретить редактирование")}</label>
+      <label><input type="checkbox" checked={focusOnClick} onChange={() => toggle('focusOnClick')} /> {tr("Фокус по клику")}</label>
+      <label><input type="checkbox" checked={hideComments} onChange={() => toggle('hideComments')} /> {tr("Скрыть комментарии")}</label>
+      <button type="button" className="btn-accent" onClick={stopPresenting}>{tr("Завершить (Esc)")}</button>
     </div>
   );
 }

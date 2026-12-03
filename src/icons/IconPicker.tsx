@@ -3,6 +3,7 @@ import { boardTint } from '../ui/colors';
 import { isIconImageFile, storeIconImage } from './iconImage';
 import { parseTextIcon, textIcon } from './letters';
 import { BoardIcon, SUGGESTED_ICONS, loadEmoji, loadLucide, searchEmoji, searchLucide, type EmojiEntry, type LucideIcon } from './boardIcons';
+import { tr } from '../i18n';
 
 type Tab = 'icons' | 'emoji' | 'own';
 const PAGE = 240;
@@ -21,13 +22,13 @@ export function IconPicker({ value, color, onPick, onClose, anchor }: { value: s
 
   const takeFile = async (file: File | undefined) => {
     if (!file) return;
-    if (!isIconImageFile(file)) return setError('Это не изображение. Подойдут PNG, JPG, GIF, WebP или SVG.');
+    if (!isIconImageFile(file)) return setError(tr('Это не изображение. Подойдут PNG, JPG, GIF, WebP или SVG.'));
     setError('');
     setBusy(true);
     try {
       pickRef.current(await storeIconImage(file));
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Не удалось сохранить изображение');
+      setError(e instanceof Error ? e.message : tr('Не удалось сохранить изображение'));
     } finally {
       setBusy(false);
     }
@@ -100,20 +101,20 @@ export function IconPicker({ value, color, onPick, onClose, anchor }: { value: s
   const style: React.CSSProperties = below ? { left, top: anchor.bottom + 8, width } : { left, bottom: window.innerHeight - anchor.top + 8, width };
 
   return (
-    <div ref={box} className="icon-picker panel" role="dialog" aria-label="Иконка доски" style={style} onPointerDown={(e) => e.stopPropagation()}>
+    <div ref={box} className="icon-picker panel" role="dialog" aria-label={tr("Иконка доски")} style={style} onPointerDown={(e) => e.stopPropagation()}>
       <div className="icon-picker-head">
         <div className="sp-tabs" role="tablist" style={{ padding: 0, position: 'static' }}>
           <button type="button" role="tab" aria-selected={tab === 'icons'} className={tab === 'icons' ? 'on' : ''} onClick={() => setTab('icons')}>
-            Иконки{icons ? ` · ${icons.length}` : ''}
+            {tr('Иконки')}{icons ? ` · ${icons.length}` : ''}
           </button>
           <button type="button" role="tab" aria-selected={tab === 'emoji'} className={tab === 'emoji' ? 'on' : ''} onClick={() => setTab('emoji')}>
-            Эмодзи{emoji ? ` · ${emoji.emoji.length}` : ''}
+            {tr('Эмодзи')}{emoji ? ` · ${emoji.emoji.length}` : ''}
           </button>
           <button type="button" role="tab" aria-selected={tab === 'own'} className={tab === 'own' ? 'on' : ''} onClick={() => setTab('own')}>
-            Своё
+            {tr("Своё")}
           </button>
         </div>
-        {tab !== 'own' && <input ref={input} className="icon-search" placeholder={tab === 'icons' ? 'Поиск: видео, деньги, учёба…' : 'Поиск: кот, огонь, праздник…'} value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Поиск иконки" />}
+        {tab !== 'own' && <input ref={input} className="icon-search" placeholder={tab === 'icons' ? 'Поиск: видео, деньги, учёба…' : tr('Поиск: кот, огонь, праздник…')} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={tr("Поиск иконки")} />}
         {tab === 'emoji' && !query.trim() && emoji && (
           <div className="icon-groups">
             {emoji.groups.map((g, i) =>
@@ -139,9 +140,9 @@ export function IconPicker({ value, color, onPick, onClose, anchor }: { value: s
               {char}
             </button>
           ))}
-        {tab === 'icons' && icons && !shownIcons.length && <p className="col-empty">Ничего не нашлось — попробуйте другое слово или английское название</p>}
-        {tab === 'emoji' && emoji && !shownEmoji.length && <p className="col-empty">Ничего не нашлось</p>}
-        {tab !== 'own' && (!icons || !emoji) && <p className="col-empty">Загрузка…</p>}
+        {tab === 'icons' && icons && !shownIcons.length && <p className="col-empty">{tr("Ничего не нашлось — попробуйте другое слово или английское название")}</p>}
+        {tab === 'emoji' && emoji && !shownEmoji.length && <p className="col-empty">{tr("Ничего не нашлось")}</p>}
+        {tab !== 'own' && (!icons || !emoji) && <p className="col-empty">{tr("Загрузка…")}</p>}
         {tab === 'own' && (
           <div
             className={`icon-own${dropping ? ' drop' : ''}`}
@@ -160,9 +161,9 @@ export function IconPicker({ value, color, onPick, onClose, anchor }: { value: s
           >
             {value?.startsWith('media:') && <BoardIcon icon={value} size={96} />}
             <button type="button" className="btn-accent" disabled={busy} onClick={() => fileInput.current?.click()}>
-              {busy ? 'Сохраняю…' : value?.startsWith('media:') ? 'Заменить изображение…' : 'Выбрать изображение…'}
+              {busy ? 'Сохраняю…' : value?.startsWith('media:') ? 'Заменить изображение…' : tr('Выбрать изображение…')}
             </button>
-            <p>Или перетащите файл сюда, или вставьте картинку из буфера (⌘V). PNG, JPG, GIF, WebP или SVG; большое изображение уменьшится до 320 пикселей.</p>
+            <p>{tr("Или перетащите файл сюда, или вставьте картинку из буфера (⌘V). PNG, JPG, GIF, WebP или SVG; большое изображение уменьшится до 320 пикселей.")}</p>
             {error && <p className="error" role="alert">{error}</p>}
             <form
               className="icon-letter"
@@ -174,14 +175,14 @@ export function IconPicker({ value, color, onPick, onClose, anchor }: { value: s
                 else setTextError(true);
               }}
             >
-              <label htmlFor="icon-text">Или текст:</label>
+              <label htmlFor="icon-text">{tr("Или текст:")}</label>
               <input id="icon-text" name="text" maxLength={4} placeholder="12" aria-describedby="icon-text-hint" defaultValue={current?.text ?? ''} onChange={() => setTextError(false)} onKeyDown={(e) => e.stopPropagation()} />
               <label className="icon-boxed">
-                <input type="checkbox" name="boxed" defaultChecked={current?.boxed ?? false} /> в рамке
+                <input type="checkbox" name="boxed" defaultChecked={current?.boxed ?? false} /> {tr('в рамке')}
               </label>
-              <button type="submit" className="link-btn">Поставить</button>
+              <button type="submit" className="link-btn">{tr("Поставить")}</button>
               <p id="icon-text-hint" className={textError ? 'error' : undefined} role={textError ? 'alert' : undefined}>
-                До 4 знаков без пробелов: буквы, цифры, символы.
+                {tr('До 4 знаков без пробелов: буквы, цифры, символы.')}
               </p>
             </form>
             <input
@@ -189,7 +190,7 @@ export function IconPicker({ value, color, onPick, onClose, anchor }: { value: s
               type="file"
               accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,image/heic,.png,.jpg,.jpeg,.gif,.webp,.svg,.heic"
               hidden
-              aria-label="Файл изображения"
+              aria-label={tr("Файл изображения")}
               onChange={(e) => {
                 void takeFile(e.target.files?.[0]);
                 e.target.value = '';
@@ -200,11 +201,11 @@ export function IconPicker({ value, color, onPick, onClose, anchor }: { value: s
       </div>
       <footer className="icon-picker-foot">
         <button type="button" className="link-btn" onClick={() => onPick(null)} disabled={!value}>
-          Без иконки
+          {tr("Без иконки")}
         </button>
         {tab === 'icons' && shownIcons.length < totalIcons && (
           <button type="button" className="link-btn" onClick={() => setLimit(limit + PAGE)}>
-            Показать ещё ({totalIcons - shownIcons.length})
+            {tr('Показать ещё ({p0})', { p0: totalIcons - shownIcons.length })}
           </button>
         )}
       </footer>

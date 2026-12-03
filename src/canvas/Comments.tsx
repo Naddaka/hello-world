@@ -3,6 +3,7 @@ import { actions, useStore } from '../model/store';
 import type { CommentElement } from '../model/types';
 import { IconComment } from '../ui/icons';
 import { usePresent } from '../ui/Presentation';
+import { tr } from '../i18n';
 
 const REACTIONS = ['👍', '❤️', '🎬', '✅'];
 const timeFmt = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -19,8 +20,8 @@ export function CommentThread({ element, autoFocus = false }: { element: Comment
       {element.messages.map((m) => (
         <div key={m.id} className="comment-msg">
           <div className="comment-meta">
-            <span className="comment-avatar" aria-hidden="true">Я</span>
-            <span>Вы · {timeFmt.format(m.at)}</span>
+            <span className="comment-avatar" aria-hidden="true">{tr("Я")}</span>
+            <span>{tr('Вы')} · {timeFmt.format(m.at)}</span>
           </div>
           <div className="comment-text">{m.text}</div>
           <div className="comment-reactions">
@@ -33,13 +34,13 @@ export function CommentThread({ element, autoFocus = false }: { element: Comment
         </div>
       ))}
       <form className="comment-form" onSubmit={(e) => { e.preventDefault(); send(); }}>
-        <label className="sr-only" htmlFor={`reply-${element.id}`}>{element.messages.length ? 'Ответить' : 'Комментарий'}</label>
+        <label className="sr-only" htmlFor={`reply-${element.id}`}>{element.messages.length ? 'Ответить' : tr('Комментарий')}</label>
         <textarea
           id={`reply-${element.id}`}
           autoFocus={autoFocus}
           value={draft}
           rows={2}
-          placeholder={element.messages.length ? 'Ответить…' : 'Напишите комментарий…'}
+          placeholder={element.messages.length ? 'Ответить…' : tr('Напишите комментарий…')}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             e.stopPropagation();
@@ -54,10 +55,10 @@ export function CommentThread({ element, autoFocus = false }: { element: Comment
             }
           }}
         />
-        <button type="submit" className="btn-accent" disabled={!draft.trim()}>Отправить</button>
+        <button type="submit" className="btn-accent" disabled={!draft.trim()}>{tr("Отправить")}</button>
       </form>
       {element.attachedTo && (
-        <button type="button" className="link-btn" onClick={() => actions.update(element.id, { attachedTo: null })}>Открепить от карточки</button>
+        <button type="button" className="link-btn" onClick={() => actions.update(element.id, { attachedTo: null })}>{tr("Открепить от карточки")}</button>
       )}
     </div>
   );
@@ -66,12 +67,12 @@ export function CommentThread({ element, autoFocus = false }: { element: Comment
 /** A comment read at a glance: who, when and what. Reactions and the reply field open on double-click. */
 function CompactThread({ element }: { element: CommentElement }) {
   return (
-    <div className="comment compact" title="Двойной клик — ответить, реакции">
+    <div className="comment compact" title={tr("Двойной клик — ответить, реакции")}>
       {element.messages.map((m, i) => (
         <div key={m.id} className="comment-msg">
           <div className="comment-meta">
             {i === 0 ? <IconComment size={14} /> : <span className="comment-reply-mark" aria-hidden="true">↳</span>}
-            <b>Вы</b>
+            <b>{tr("Вы")}</b>
             <span>{timeFmt.format(m.at)}</span>
           </div>
           <div className="comment-text">{m.text}</div>
@@ -88,7 +89,7 @@ export function CommentCard({ element, selected, editing = false }: { element: C
     <div className={`note comment-card${open ? '' : ' compact'}${selected ? ' selected' : ''}`}>
       {open ? (
         <>
-          <div className="comment-head"><IconComment size={15} /> Комментарий</div>
+          <div className="comment-head"><IconComment size={15} /> {tr("Комментарий")}</div>
           <CommentThread element={element} autoFocus />
         </>
       ) : (
@@ -109,7 +110,7 @@ export function CommentMarkers({ elementId }: { elementId: string }) {
     <div className="comment-markers" onPointerDown={(e) => e.stopPropagation()}>
       {pinned.map((c) => (
         <div key={c.id} style={{ position: 'relative' }}>
-          <button type="button" className="comment-marker" aria-label={`Комментарий: ${c.messages.length}`} onClick={() => setOpen(open === c.id ? null : c.id)}>
+          <button type="button" className="comment-marker" aria-label={tr('Комментарий: {p0}', { p0: c.messages.length })} onClick={() => setOpen(open === c.id ? null : c.id)}>
             <IconComment size={13} />
             {c.messages.length}
           </button>

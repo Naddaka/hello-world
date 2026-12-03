@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { actions, useStore } from '../model/store';
 import type { ShotInfo, SketchElement } from '../model/types';
 import { SHOT_ANGLES, SHOT_MOVES, SHOT_SIZES, emptyShot } from '../script/storyboard';
+import { tr } from '../i18n';
 
 /** Which frame's shot settings are being edited. */
 export const useShotDialog = create<{ id: string | null }>(() => ({ id: null }));
@@ -39,7 +40,7 @@ function Dialog({ frame }: { frame: SketchElement }) {
         className="modal panel"
         role="dialog"
         aria-modal="true"
-        aria-label="Параметры кадра"
+        aria-label={tr("Параметры кадра")}
         onKeyDown={(e) => {
           e.stopPropagation();
           if (e.key === 'Escape') close();
@@ -47,17 +48,17 @@ function Dialog({ frame }: { frame: SketchElement }) {
         }}
       >
         <header className="modal-head">
-          <h2>Параметры кадра</h2>
-          <button type="button" className="ibtn" aria-label="Закрыть" onClick={close}>
+          <h2>{tr("Параметры кадра")}</h2>
+          <button type="button" className="ibtn" aria-label={tr("Закрыть")} onClick={close}>
             ✕
           </button>
         </header>
         <div className="modal-body">
           <div className="shot-row">
-            {text('scene', 'Сцена', undefined, 90)}
-            {text('shot', 'Кадр', undefined, 90)}
+            {text('scene', tr('Сцена'), undefined, 90)}
+            {text('shot', tr('Кадр'), undefined, 90)}
             <label className="sp-field" style={{ flex: '0 0 110px' }}>
-              <span>Длительность, с</span>
+              <span>{tr("Длительность, с")}</span>
               <input
                 type="number"
                 min={0}
@@ -68,23 +69,23 @@ function Dialog({ frame }: { frame: SketchElement }) {
             </label>
           </div>
           <div className="shot-row">
-            {text('size', 'Крупность', SHOT_SIZES.map((s) => s.label))}
-            {text('angle', 'Ракурс', SHOT_ANGLES)}
+            {text('size', tr('Крупность'), SHOT_SIZES.map((s) => s.label))}
+            {text('angle', tr('Ракурс'), SHOT_ANGLES)}
           </div>
           <div className="shot-row">
-            {text('movement', 'Движение камеры', SHOT_MOVES)}
-            {text('lens', 'Оптика', ['14 мм', '24 мм', '35 мм', '50 мм', '85 мм', '135 мм'])}
+            {text('movement', tr('Движение камеры'), SHOT_MOVES)}
+            {text('lens', tr('Оптика'), [tr('14 мм'), tr('24 мм'), tr('35 мм'), tr('50 мм'), tr('85 мм'), tr('135 мм')])}
           </div>
           <label className="sp-field">
-            <span>Описание (что в кадре, звук, диалог)</span>
+            <span>{tr("Описание (что в кадре, звук, диалог)")}</span>
             <textarea rows={3} value={caption} onChange={(e) => setCaption(e.target.value)} />
           </label>
           <footer className="modal-foot">
             <button type="button" className="ibtn wide" onClick={close}>
-              Отмена
+              {tr("Отмена")}
             </button>
             <button type="button" className="btn-accent" onClick={save}>
-              Сохранить
+              {tr("Сохранить")}
             </button>
           </footer>
         </div>

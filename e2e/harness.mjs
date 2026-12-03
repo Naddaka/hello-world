@@ -20,7 +20,7 @@ export const CSP = JSON.parse(readFileSync(path.resolve('src-tauri/tauri.conf.js
  * Runs `scenario` against a fresh app and exits with a non-zero code if any check failed.
  * `ignoreErrors` lists console messages the scenario provokes on purpose.
  */
-export async function runSuite(name, port, scenario, { ignoreErrors = [] } = {}) {
+export async function runSuite(name, port, scenario, { ignoreErrors = [], locale = 'ru' } = {}) {
   mkdirSync(OUT, { recursive: true });
   const server = spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPort'], { stdio: 'ignore' });
   const results = [];
@@ -40,6 +40,15 @@ export async function runSuite(name, port, scenario, { ignoreErrors = [] } = {})
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => m.type() === 'error' && !ignoreErrors.some((re) => re.test(m.text())) && errors.push(m.text()));
+    // Checks run in Russian unless a suite asks for another language (null: the app's own default).
+    // Set only when nothing is stored yet, so a language switched inside the check survives a reload.
+    if (locale) {
+      await page.addInitScript((value) => {
+        try {
+          if (!localStorage.getItem('zadum.locale')) localStorage.setItem('zadum.locale', value);
+        } catch {}
+      }, locale);
+    }
     // The desktop web view answers window.confirm with true without asking: the app must never use it.
     await page.addInitScript(() => {
       for (const name of ['confirm', 'alert', 'prompt']) {

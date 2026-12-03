@@ -1,4 +1,5 @@
 import { media } from '../storage/media';
+import { tr } from '../i18n';
 
 /** Longest side of a stored board picture: sharp on Retina tiles, small on disk. */
 export const ICON_MAX = 320;
@@ -12,7 +13,7 @@ function loadImage(blob: Blob): Promise<HTMLImageElement> {
     const url = URL.createObjectURL(blob);
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error('Не удалось открыть изображение'));
+    img.onerror = () => reject(new Error(tr('Не удалось открыть изображение')));
     img.src = url;
   });
 }
@@ -34,14 +35,14 @@ export async function prepareIconImage(file: File): Promise<File> {
   URL.revokeObjectURL(img.src);
   const w = img.naturalWidth;
   const h = img.naturalHeight;
-  if (!w || !h) throw new Error('Не удалось открыть изображение');
+  if (!w || !h) throw new Error(tr('Не удалось открыть изображение'));
   if (Math.max(w, h) <= ICON_MAX && file.size <= 300_000 && /png|jpe?g|gif|webp/i.test(file.type)) return file;
   const size = iconSize(w, h);
   const canvas = document.createElement('canvas');
   canvas.width = size.width;
   canvas.height = size.height;
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Не удалось уменьшить изображение');
+  if (!ctx) throw new Error(tr('Не удалось уменьшить изображение'));
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, 0, 0, size.width, size.height);
   const pixels = ctx.getImageData(0, 0, size.width, size.height).data;
@@ -54,8 +55,8 @@ export async function prepareIconImage(file: File): Promise<File> {
   }
   const type = transparent ? 'image/png' : 'image/jpeg';
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.9));
-  if (!blob) throw new Error('Не удалось уменьшить изображение');
-  return new File([blob], transparent ? 'иконка.png' : 'иконка.jpg', { type });
+  if (!blob) throw new Error(tr('Не удалось уменьшить изображение'));
+  return new File([blob], transparent ? 'иконка.png' : tr('иконка.jpg'), { type });
 }
 
 /** Stores a picture for a board icon; resolves to the icon value "media:<id>.<ext>". */

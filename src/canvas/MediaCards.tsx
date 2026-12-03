@@ -7,14 +7,15 @@ import { asUrl, displayHost, embedFor } from '../model/embeds';
 import { loadLinkPreview } from '../model/importing';
 import { IconExternal, IconFile, IconLink, IconPlay } from '../ui/icons';
 import { StrokesSvg } from '../draw/SketchEditor';
+import { tr } from '../i18n';
 
 const stop = (e: React.PointerEvent | React.MouseEvent) => e.stopPropagation();
 
 function formatSize(bytes: number) {
-  if (bytes < 1024) return `${bytes} Б`;
-  if (bytes < 1024 ** 2) return `${(bytes / 1024).toFixed(0)} КБ`;
-  if (bytes < 1024 ** 3) return `${(bytes / 1024 ** 2).toFixed(1)} МБ`;
-  return `${(bytes / 1024 ** 3).toFixed(2)} ГБ`;
+  if (bytes < 1024) return tr('{p0} Б', { p0: bytes });
+  if (bytes < 1024 ** 2) return tr('{p0} КБ', { p0: (bytes / 1024).toFixed(0) });
+  if (bytes < 1024 ** 3) return tr('{p0} МБ', { p0: (bytes / 1024 ** 2).toFixed(1) });
+  return tr('{p0} ГБ', { p0: (bytes / 1024 ** 3).toFixed(2) });
 }
 
 // ---------- image ----------
@@ -27,10 +28,10 @@ function CaptionInput({ element }: { element: ImageElement }) {
   return (
     <input
       className="caption-input"
-      aria-label="Подпись к изображению"
+      aria-label={tr("Подпись к изображению")}
       autoFocus
       value={value}
-      placeholder="Подпись"
+      placeholder={tr("Подпись")}
       onChange={(e) => setValue(e.target.value)}
       onPointerDown={stop}
       onKeyDown={(e) => {
@@ -90,12 +91,12 @@ export function FileCard({ element, selected }: { element: FileElement; selected
       )}
       {kind === 'audio' && src && <audio className="media-audio" src={src} controls preload="metadata" autoPlay={element.autoplay} loop={element.loop} onPointerDown={stop} onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)} />}
       {kind !== 'file' && markers.length > 0 && (
-        <div className="file-markers" title="Комментарии по таймкоду — двойной клик, чтобы открыть ревью">
+        <div className="file-markers" title={tr("Комментарии по таймкоду — двойной клик, чтобы открыть ревью")}>
           <div className="file-marker-strip">
             {duration > 0 && markers.map((m) => <span key={m.id} className={`vr-pin small c-${m.color}${m.done ? ' done' : ''}`} style={{ left: `${(m.time / duration) * 100}%` }} />)}
           </div>
           <span className="file-marker-count">
-            {markers.length} комм.{openCount ? ` · открыто ${openCount}` : ' · всё исправлено'}
+            {markers.length} комм.{openCount ? tr(' · открыто {p0}', { p0: openCount }) : tr(' · всё исправлено')}
           </span>
         </div>
       )}
@@ -108,11 +109,11 @@ export function FileCard({ element, selected }: { element: FileElement; selected
           <span className="file-name">{element.name}</span>
           <span className="file-size">{formatSize(element.size)}</span>
         </span>
-        <button type="button" className="ibtn" aria-label="Открыть файл" title="Открыть" onPointerDown={stop} onClick={open}>
+        <button type="button" className="ibtn" aria-label={tr("Открыть файл")} title={tr("Открыть")} onPointerDown={stop} onClick={open}>
           <IconExternal size={16} />
         </button>
         <button type="button" className="link-btn" onPointerDown={stop} onClick={reveal}>
-          Показать
+          {tr("Показать")}
         </button>
       </div>
     </div>
@@ -137,10 +138,10 @@ function UrlInput({ element }: { element: LinkElement }) {
       <IconLink size={16} />
       <input
         className="url-input"
-        aria-label="Адрес ссылки"
+        aria-label={tr("Адрес ссылки")}
         autoFocus
         value={value}
-        placeholder="Вставьте ссылку и нажмите Enter"
+        placeholder={tr("Вставьте ссылку и нажмите Enter")}
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e) => {
           e.stopPropagation();
@@ -160,7 +161,7 @@ export function LinkCard({ element, selected, editing }: { element: LinkElement;
   const cls = `media-card link-card${selected ? ' selected' : ''}${element.status === 'loading' ? ' loading' : ''}`;
 
   if (editing || element.status === 'empty') {
-    return <div className={cls}>{editing ? <UrlInput element={element} /> : <div className="link-empty">Ссылка не указана</div>}</div>;
+    return <div className={cls}>{editing ? <UrlInput element={element} /> : <div className="link-empty">{tr("Ссылка не указана")}</div>}</div>;
   }
 
   return (
@@ -181,7 +182,7 @@ export function LinkCard({ element, selected, editing }: { element: LinkElement;
           <div className="link-image" style={embed?.ratio ? { aspectRatio: `1 / ${embed.ratio}` } : undefined}>
             {image && <img src={image} alt="" draggable={false} />}
             {embed && (
-              <button type="button" className="play" aria-label="Воспроизвести" onPointerDown={stop} onClick={() => setPlaying(true)}>
+              <button type="button" className="play" aria-label={tr("Воспроизвести")} onPointerDown={stop} onClick={() => setPlaying(true)}>
                 <IconPlay size={22} />
               </button>
             )}
@@ -192,8 +193,8 @@ export function LinkCard({ element, selected, editing }: { element: LinkElement;
         <div className="link-title">{element.title || displayHost(element.url)}</div>
         {element.showDescription && element.description && <div className="link-desc">{element.description}</div>}
         <div className="link-site">
-          <span>{element.status === 'loading' ? 'Загружаю превью…' : element.siteName || displayHost(element.url)}</span>
-          <button type="button" className="ibtn" aria-label="Открыть в браузере" title="Открыть в браузере" onPointerDown={stop} onClick={openExternal}>
+          <span>{element.status === 'loading' ? tr('Загружаю превью…') : element.siteName || displayHost(element.url)}</span>
+          <button type="button" className="ibtn" aria-label={tr("Открыть в браузере")} title={tr("Открыть в браузере")} onPointerDown={stop} onClick={openExternal}>
             <IconExternal size={15} />
           </button>
         </div>

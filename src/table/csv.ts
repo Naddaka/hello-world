@@ -1,6 +1,7 @@
 import type { TableElement } from '../model/types';
 import { computeTable, type Value } from './formula';
 import { fileName, saveFile } from '../storage/files';
+import { tr } from '../i18n';
 
 const cell = (v: Value): string => {
   if (v === null || v === undefined) return '';
@@ -20,6 +21,6 @@ export function tableToCsv(cells: string[][]): string {
     .join('\r\n')}\r\n`;
 }
 
-export function exportTableCsv(table: TableElement, title = 'Таблица') {
+export function exportTableCsv(table: TableElement, title = tr('Таблица')) {
   return saveFile(fileName(title, 'csv'), tableToCsv(table.cells), 'text/csv', { name: 'CSV', extensions: ['csv'] });
 }

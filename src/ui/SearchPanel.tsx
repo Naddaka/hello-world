@@ -4,6 +4,7 @@ import { HOME_ID, type ZElement } from '../model/types';
 import { elementText } from '../model/text';
 import { centreOn } from '../canvas/runtime';
 import { IconBoard, IconColumn, IconComment, IconFile, IconLine, IconLink, IconMedia, IconNote, IconSearch, IconDraw, IconScript, IconSwatch, IconTable, IconTag, IconTasks } from './icons';
+import { tr } from '../i18n';
 
 type Sort = 'viewed' | 'modified';
 
@@ -76,15 +77,15 @@ export function SearchPanel() {
 
   return (
     <div className="search-backdrop" onPointerDown={() => actions.setPanel('search')}>
-      <div className="search-panel panel" role="dialog" aria-label="Поиск" onPointerDown={(e) => e.stopPropagation()}>
+      <div className="search-panel panel" role="dialog" aria-label={tr("Поиск")} onPointerDown={(e) => e.stopPropagation()}>
         <div className="search-field">
           <IconSearch size={18} />
-          <label className="sr-only" htmlFor="search-input">Поиск по всем доскам</label>
+          <label className="sr-only" htmlFor="search-input">{tr("Поиск по всем доскам")}</label>
           <input
             id="search-input"
             ref={input}
             value={query}
-            placeholder="Поиск по всем доскам"
+            placeholder={tr("Поиск по всем доскам")}
             onChange={(e) => {
               setQuery(e.target.value);
               setActive(0);
@@ -107,12 +108,12 @@ export function SearchPanel() {
           />
         </div>
         <div className="search-sort">
-          {query.trim() ? `Найдено: ${results.length}` : 'Недавние доски'}
+          {query.trim() ? tr('Найдено: {p0}', { p0: results.length }) : tr('Недавние доски')}
           <button type="button" className="link-btn" onClick={() => setSort(sort === 'viewed' ? 'modified' : 'viewed')}>
-            {sort === 'viewed' ? 'по просмотру' : 'по изменению'}
+            {sort === 'viewed' ? 'по просмотру' : tr('по изменению')}
           </button>
         </div>
-        <ul className="search-results" role="listbox" aria-label="Результаты">
+        <ul className="search-results" role="listbox" aria-label={tr("Результаты")}>
           {results.map((e, i) => {
             const Icon = ICONS[e.type];
             const board = e.type === 'BOARD' ? e.parentId : containingBoard(elements, e.id);
@@ -129,7 +130,7 @@ export function SearchPanel() {
               </li>
             );
           })}
-          {results.length === 0 && <li className="col-empty">Ничего не найдено</li>}
+          {results.length === 0 && <li className="col-empty">{tr("Ничего не найдено")}</li>}
         </ul>
       </div>
     </div>

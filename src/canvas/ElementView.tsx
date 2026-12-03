@@ -32,6 +32,7 @@ import { useFrameDrop } from '../draw/frameDrop';
 import { describeImages } from '../ai/boardAi';
 import { openFrameImage } from '../ai/FrameImage';
 import { isPinned, togglePin } from '../ui/pins';
+import { tr } from '../i18n';
 
 /**
  * Where an element is drawn: absolutely positioned on the canvas, or in the
@@ -44,69 +45,69 @@ function elementMenu(element: ZElement, ids: string[], mode: ViewMode, at: { x: 
   const many = ids.length > 1;
   const items: MenuEntry[] = [];
   if (!many && element.type === 'BOARD') {
-    items.push({ label: 'Открыть', hint: '↵', run: () => actions.openBoard(element.id) });
-    items.push({ label: isPinned(element.id) ? 'Открепить от панели' : 'Закрепить на панели', run: () => togglePin(element.id) });
-    items.push({ label: 'Переименовать', run: () => actions.setEditing(element.id) });
-    items.push({ label: 'Создать ярлык на доску', run: () => actions.createAlias(element.id, element.parentId ?? boardId, element.x + 16, element.y) });
-    items.push(element.isTemplate ? { label: 'Вернуть шаблон в доску', run: () => actions.setTemplate(element.id, false) } : { label: 'Сделать шаблоном', run: () => actions.setTemplate(element.id, true) });
+    items.push({ label: tr('Открыть'), hint: '↵', run: () => actions.openBoard(element.id) });
+    items.push({ label: isPinned(element.id) ? 'Открепить от панели' : tr('Закрепить на панели'), run: () => togglePin(element.id) });
+    items.push({ label: tr('Переименовать'), run: () => actions.setEditing(element.id) });
+    items.push({ label: tr('Создать ярлык на доску'), run: () => actions.createAlias(element.id, element.parentId ?? boardId, element.x + 16, element.y) });
+    items.push(element.isTemplate ? { label: tr('Вернуть шаблон в доску'), run: () => actions.setTemplate(element.id, false) } : { label: tr('Сделать шаблоном'), run: () => actions.setTemplate(element.id, true) });
   }
   if (!many && element.type === 'ALIAS') {
     const target = elements[element.targetId];
-    items.push({ label: 'Открыть доску', hint: '↵', disabled: target?.type !== 'BOARD', run: () => actions.openBoard(element.targetId) });
+    items.push({ label: tr('Открыть доску'), hint: '↵', disabled: target?.type !== 'BOARD', run: () => actions.openBoard(element.targetId) });
     if (target?.type === 'BOARD') {
       items.push({
-        label: 'Дублировать доску, на которую ведёт ярлык',
+        label: tr('Дублировать доску, на которую ведёт ярлык'),
         run: () => actions.paste([target], [target, ...descendants(elements, target.id).map((id) => elements[id])], { x: element.x + 16, y: element.y }),
       });
     }
   }
   if (!many && element.type === 'CARD') {
-    items.push({ label: 'Создать синхронную копию', run: () => actions.createSyncedCopy(element.id) });
-    if (element.syncGroup) items.push({ label: 'Отвязать от копий', run: () => actions.unsync(element.id) });
+    items.push({ label: tr('Создать синхронную копию'), run: () => actions.createSyncedCopy(element.id) });
+    if (element.syncGroup) items.push({ label: tr('Отвязать от копий'), run: () => actions.unsync(element.id) });
   }
   if (!many && ['CARD', 'COLUMN', 'TASK_LIST', 'LINK'].includes(element.type)) {
-    items.push({ label: element.type === 'COLUMN' ? 'Переименовать' : element.type === 'LINK' ? 'Изменить ссылку' : 'Редактировать', hint: '↵', run: () => actions.setEditing(element.id) });
+    items.push({ label: element.type === 'COLUMN' ? 'Переименовать' : element.type === 'LINK' ? 'Изменить ссылку' : tr('Редактировать'), hint: '↵', run: () => actions.setEditing(element.id) });
   }
-  if (!many && element.type === 'CARD') items.push({ label: 'Преобразовать в документ', run: () => convertNoteToDocument(element) });
+  if (!many && element.type === 'CARD') items.push({ label: tr('Преобразовать в документ'), run: () => convertNoteToDocument(element) });
   if (!many && element.type === 'DOCUMENT') {
     items.push(
-      { label: 'Открыть', hint: '↵', run: () => openDocument(element.id) },
-      { label: element.preview ? 'Показывать значком' : 'Показывать начало текста', run: () => actions.update(element.id, { preview: !element.preview }) },
-      { label: 'Экспорт в PDF', run: () => void exportDocument(element, 'pdf') },
-      { label: 'Экспорт в Word', run: () => void exportDocument(element, 'doc') },
-      { label: 'Экспорт в Markdown', run: () => void exportDocument(element, 'md') },
+      { label: tr('Открыть'), hint: '↵', run: () => openDocument(element.id) },
+      { label: element.preview ? 'Показывать значком' : tr('Показывать начало текста'), run: () => actions.update(element.id, { preview: !element.preview }) },
+      { label: tr('Экспорт в PDF'), run: () => void exportDocument(element, 'pdf') },
+      { label: tr('Экспорт в Word'), run: () => void exportDocument(element, 'doc') },
+      { label: tr('Экспорт в Markdown'), run: () => void exportDocument(element, 'md') },
     );
   }
   if (!many && element.type === 'SCRIPT') {
     items.push(
-      { label: 'Открыть', hint: '↵', run: () => openScript(element.id) },
-      { label: 'Сцены на доску', run: () => (scenesToBoard(element) ? undefined : actions.showToast('В сценарии пока нет сцен')) },
-      { label: 'Экспорт в PDF', run: () => void exportScript(element, 'pdf') },
-      { label: 'Экспорт в Final Draft (.fdx)', run: () => void exportScript(element, 'fdx') },
-      { label: 'Экспорт в Fountain', run: () => void exportScript(element, 'fountain') },
+      { label: tr('Открыть'), hint: '↵', run: () => openScript(element.id) },
+      { label: tr('Сцены на доску'), run: () => (scenesToBoard(element) ? undefined : actions.showToast(tr('В сценарии пока нет сцен'))) },
+      { label: tr('Экспорт в PDF'), run: () => void exportScript(element, 'pdf') },
+      { label: tr('Экспорт в Final Draft (.fdx)'), run: () => void exportScript(element, 'fdx') },
+      { label: tr('Экспорт в Fountain'), run: () => void exportScript(element, 'fountain') },
     );
   }
   if (!many && element.type === 'TABLE') {
-    items.push({ label: 'Редактировать таблицу', hint: '↵', run: () => actions.setEditing(element.id) });
-    items.push({ label: 'Экспорт в CSV', run: () => void exportTableCsv(element, element.cells[0]?.[0] === 'Сцена' ? 'Shot list' : 'Таблица') });
+    items.push({ label: tr('Редактировать таблицу'), hint: '↵', run: () => actions.setEditing(element.id) });
+    items.push({ label: tr('Экспорт в CSV'), run: () => void exportTableCsv(element, element.cells[0]?.[0] === 'Сцена' ? 'Shot list' : tr('Таблица')) });
   }
   if (!many && element.type === 'COLOR_SWATCH') {
-    items.push({ label: 'Изменить цвет', hint: 'двойной клик', run: () => document.querySelector<HTMLInputElement>(`[data-element-id="${element.id}"] input[type="color"]`)?.click() });
-    for (const [display, label] of [['hex', 'HEX'], ['rgb', 'RGB'], ['hsl', 'HSL'], ['none', 'Без подписи']] as const) {
-      items.push({ label: `${element.display === display ? '● ' : ''}Показывать: ${label}`, run: () => actions.update(element.id, { display }) });
+    items.push({ label: tr('Изменить цвет'), hint: tr('двойной клик'), run: () => document.querySelector<HTMLInputElement>(`[data-element-id="${element.id}"] input[type="color"]`)?.click() });
+    for (const [display, label] of [['hex', 'HEX'], ['rgb', 'RGB'], ['hsl', 'HSL'], ['none', tr('Без подписи')]] as const) {
+      items.push({ label: tr('{p0}Показывать: {p1}', { p0: element.display === display ? '● ' : '', p1: label }), run: () => actions.update(element.id, { display }) });
     }
   }
   if (!many && element.type === 'SKETCH') {
-    items.push({ label: 'Рисовать', hint: 'двойной клик', run: () => openSketchEditor(element.id) });
+    items.push({ label: tr('Рисовать'), hint: tr('двойной клик'), run: () => openSketchEditor(element.id) });
     if (element.shot) {
-      items.push({ label: 'Параметры кадра…', run: () => openShotDialog(element.id) });
-      items.push({ label: 'Добавить кадр после', run: () => actions.select([addFrameAfter(element)]) });
+      items.push({ label: tr('Параметры кадра…'), run: () => openShotDialog(element.id) });
+      items.push({ label: tr('Добавить кадр после'), run: () => actions.select([addFrameAfter(element)]) });
     } else {
-      items.push({ label: 'Сделать кадром раскадровки', run: () => (actions.update(element.id, { shot: emptyShot() }), openShotDialog(element.id)) });
+      items.push({ label: tr('Сделать кадром раскадровки'), run: () => (actions.update(element.id, { shot: emptyShot() }), openShotDialog(element.id)) });
     }
     items.push({
-      label: element.backdrop ? 'Заменить изображение…' : 'Изображение в кадр…',
-      hint: 'или перетащите',
+      label: element.backdrop ? 'Заменить изображение…' : tr('Изображение в кадр…'),
+      hint: tr('или перетащите'),
       run: async () => {
         const lib = await media();
         const [file] = await lib.pickFiles();
@@ -115,51 +116,51 @@ function elementMenu(element: ZElement, ids: string[], mode: ViewMode, at: { x: 
         actions.update(element.id, { backdrop: { id: info.id, ext: info.ext } });
       },
     });
-    items.push({ label: 'ИИ: сгенерировать кадр…', hint: 'по описанию', run: () => openFrameImage(element.id) });
-    if (element.backdrop) items.push({ label: 'Убрать изображение', run: () => actions.update(element.id, { backdrop: null }) });
-    if (element.strokes.length) items.push({ label: 'Стереть рисунок', run: () => actions.update(element.id, { strokes: [] }) });
-    if (framesOn(boardId).length) items.push({ label: 'Shot list по кадрам доски', run: () => { const id = makeShotList(boardId); if (id) actions.select([id]); } });
-    for (const a of ASPECTS) items.push({ label: `${Math.abs(element.aspect - a.value) < 0.01 ? '● ' : ''}Формат ${a.label}`, run: () => actions.update(element.id, { aspect: a.value }) });
+    items.push({ label: tr('ИИ: сгенерировать кадр…'), hint: tr('по описанию'), run: () => openFrameImage(element.id) });
+    if (element.backdrop) items.push({ label: tr('Убрать изображение'), run: () => actions.update(element.id, { backdrop: null }) });
+    if (element.strokes.length) items.push({ label: tr('Стереть рисунок'), run: () => actions.update(element.id, { strokes: [] }) });
+    if (framesOn(boardId).length) items.push({ label: tr('Shot list по кадрам доски'), run: () => { const id = makeShotList(boardId); if (id) actions.select([id]); } });
+    for (const a of ASPECTS) items.push({ label: tr('{p0}Формат {p1}', { p0: Math.abs(element.aspect - a.value) < 0.01 ? '● ' : '', p1: a.label }), run: () => actions.update(element.id, { aspect: a.value }) });
   }
   if (!many && element.type === 'IMAGE') {
-    items.push({ label: 'Рисовать на изображении', run: () => openSketchEditor(element.id) });
-    if (element.annotations?.length) items.push({ label: 'Убрать рисунок', run: () => actions.update(element.id, { annotations: [] }) });
-    items.push({ label: element.showCaption ? 'Скрыть подпись' : 'Подпись', run: () => (element.showCaption ? actions.update(element.id, { showCaption: false }) : actions.setEditing(element.id)) });
-    items.push({ label: element.aiText ? 'ИИ: описать заново' : 'ИИ: описать картинку', hint: 'для поиска', run: () => describeImages([element]) });
-    items.push({ label: 'Открыть файл', run: async () => (await media()).openMedia(element.media) });
-    items.push({ label: 'Показать в Finder', run: async () => (await media()).revealMedia(element.media) });
+    items.push({ label: tr('Рисовать на изображении'), run: () => openSketchEditor(element.id) });
+    if (element.annotations?.length) items.push({ label: tr('Убрать рисунок'), run: () => actions.update(element.id, { annotations: [] }) });
+    items.push({ label: element.showCaption ? 'Скрыть подпись' : tr('Подпись'), run: () => (element.showCaption ? actions.update(element.id, { showCaption: false }) : actions.setEditing(element.id)) });
+    items.push({ label: element.aiText ? 'ИИ: описать заново' : tr('ИИ: описать картинку'), hint: tr('для поиска'), run: () => describeImages([element]) });
+    items.push({ label: tr('Открыть файл'), run: async () => (await media()).openMedia(element.media) });
+    items.push({ label: tr('Показать в Finder'), run: async () => (await media()).revealMedia(element.media) });
   }
   if (!many && element.type === 'FILE' && isReviewable(element)) {
-    items.push({ label: 'Ревью: комментарии по таймкоду', hint: 'двойной клик', run: () => openReview(element.id) });
-    items.push({ label: element.autoplay ? 'Выключить автозапуск' : 'Автозапуск', run: () => actions.update(element.id, { autoplay: !element.autoplay }) });
-    items.push({ label: element.loop ? 'Выключить повтор' : 'Повтор', run: () => actions.update(element.id, { loop: !element.loop }) });
+    items.push({ label: tr('Ревью: комментарии по таймкоду'), hint: tr('двойной клик'), run: () => openReview(element.id) });
+    items.push({ label: element.autoplay ? 'Выключить автозапуск' : tr('Автозапуск'), run: () => actions.update(element.id, { autoplay: !element.autoplay }) });
+    items.push({ label: element.loop ? 'Выключить повтор' : tr('Повтор'), run: () => actions.update(element.id, { loop: !element.loop }) });
   }
   if (!many && element.type === 'LINK' && element.url) {
     items.push(
-      { label: 'Открыть в браузере', run: async () => (await media()).openUrl(element.url) },
-      { label: element.showImage ? 'Скрыть картинку' : 'Показать картинку', run: () => actions.update(element.id, { showImage: !element.showImage }) },
-      { label: element.showDescription ? 'Скрыть описание' : 'Показать описание', run: () => actions.update(element.id, { showDescription: !element.showDescription }) },
-      { label: 'Обновить превью', run: () => void loadLinkPreview(element.id, element.url) },
+      { label: tr('Открыть в браузере'), run: async () => (await media()).openUrl(element.url) },
+      { label: element.showImage ? 'Скрыть картинку' : tr('Показать картинку'), run: () => actions.update(element.id, { showImage: !element.showImage }) },
+      { label: element.showDescription ? 'Скрыть описание' : tr('Показать описание'), run: () => actions.update(element.id, { showDescription: !element.showDescription }) },
+      { label: tr('Обновить превью'), run: () => void loadLinkPreview(element.id, element.url) },
     );
   }
-  items.push({ label: 'Метки…', run: () => openLabelPicker(at.x, at.y, ids) });
+  items.push({ label: tr('Метки…'), run: () => openLabelPicker(at.x, at.y, ids) });
   items.push(
-    { label: 'Копировать', hint: '⌘C', run: () => copySelection(false) },
-    { label: 'Вырезать', hint: '⌘X', run: () => copySelection(true) },
-    { label: 'Дублировать', hint: '⌥ + перетащить', run: () => actions.duplicate(ids) },
+    { label: tr('Копировать'), hint: '⌘C', run: () => copySelection(false) },
+    { label: tr('Вырезать'), hint: '⌘X', run: () => copySelection(true) },
+    { label: tr('Дублировать'), hint: tr('⌥ + перетащить'), run: () => actions.duplicate(ids) },
   );
   const groupable = ids.filter((id) => elements[id] && elements[id].type !== 'COLUMN' && elements[id].parentId === boardId);
-  if (groupable.length > 0 && mode === 'canvas') items.push({ label: 'Сгруппировать в колонку', run: () => actions.groupIntoColumn(groupable) });
-  items.push({ label: 'В «Неразобранное»', run: () => actions.moveToInbox(ids, boardId) });
+  if (groupable.length > 0 && mode === 'canvas') items.push({ label: tr('Сгруппировать в колонку'), run: () => actions.groupIntoColumn(groupable) });
+  items.push({ label: tr('В «Неразобранное»'), run: () => actions.moveToInbox(ids, boardId) });
   if (mode === 'canvas') {
     items.push(
       'sep',
-      { label: 'На передний план', hint: '⌘⇧↑', run: () => actions.bringToFront() },
-      { label: 'На задний план', hint: '⌘⇧↓', run: () => actions.sendToBack() },
-      element.locked ? { label: 'Открепить', run: () => actions.setLocked(ids, false) } : { label: 'Закрепить на месте', run: () => actions.setLocked(ids, true) },
+      { label: tr('На передний план'), hint: '⌘⇧↑', run: () => actions.bringToFront() },
+      { label: tr('На задний план'), hint: '⌘⇧↓', run: () => actions.sendToBack() },
+      element.locked ? { label: tr('Открепить'), run: () => actions.setLocked(ids, false) } : { label: tr('Закрепить на месте'), run: () => actions.setLocked(ids, true) },
     );
   }
-  items.push('sep', { label: 'Удалить', hint: navigator.platform.includes('Mac') ? '⌘⌫' : 'Ctrl+⌫', danger: true, disabled: Boolean(element.locked), run: () => actions.trash(ids) });
+  items.push('sep', { label: tr('Удалить'), hint: navigator.platform.includes('Mac') ? '⌘⌫' : 'Ctrl+⌫', danger: true, disabled: Boolean(element.locked), run: () => actions.trash(ids) });
   return items;
 }
 
@@ -322,12 +323,12 @@ export function ElementView({
         (aliasTarget?.type === 'BOARD' && aliasTarget.section !== 'TRASH' ? (
           <BoardTile element={aliasTarget} selected={selected} editing={false} dropActive={dropActive} count={aliasCount} compact={mode === 'list'} shortcut />
         ) : (
-          <div className="tile broken"><div className="tile-icon" /><div className="tile-title">Доска удалена</div></div>
+          <div className="tile broken"><div className="tile-icon" /><div className="tile-title">{tr("Доска удалена")}</div></div>
         ))}
       {element.type !== 'COMMENT' && <CommentMarkers elementId={element.id} />}
       {element.type !== 'CARD' && element.labels && element.labels.length > 0 && <LabelChips ids={element.labels} />}
       {resizable && <span className="resize" role="presentation" onPointerDown={onResizeDown} />}
-      {lineHandle && <span className="line-from" title="Потяните, чтобы провести линию" role="presentation" onPointerDown={(e) => startLineFrom(element.id, e)} />}
+      {lineHandle && <span className="line-from" title={tr("Потяните, чтобы провести линию")} role="presentation" onPointerDown={(e) => startLineFrom(element.id, e)} />}
     </div>
   );
 }

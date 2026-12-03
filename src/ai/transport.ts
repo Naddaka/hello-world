@@ -1,4 +1,5 @@
 import { isTauri } from '../storage/repo';
+import { tr } from '../i18n';
 
 /**
  * How requests to AI providers leave the app. The web view never holds an API
@@ -23,12 +24,12 @@ type ProxyEvent =
 /** Thrown before any request is made: there is no key for the provider. */
 export class NoKeyError extends Error {
   constructor(public provider: 'anthropic' | 'openai') {
-    super(provider === 'anthropic' ? 'Не задан ключ API Anthropic' : 'Не задан ключ API OpenAI');
+    super(provider === 'anthropic' ? 'Не задан ключ API Anthropic' : tr('Не задан ключ API OpenAI'));
     this.name = 'NoKeyError';
   }
 }
 
-const abortError = () => new DOMException('Запрос остановлен', 'AbortError');
+const abortError = () => new DOMException(tr('Запрос остановлен'), 'AbortError');
 
 function headersOf(init: RequestInit | undefined, input: RequestInfo | URL): Record<string, string> {
   const out: Record<string, string> = {};
@@ -120,7 +121,7 @@ export async function keyStatus(): Promise<KeyStatus> {
 
 /** Saves a key in the keychain; an empty key removes it. Desktop only. */
 export async function saveKey(provider: 'anthropic' | 'openai', key: string): Promise<void> {
-  if (!isTauri()) throw new Error('Ключи хранятся в связке ключей macOS — это работает только в приложении Zadum.');
+  if (!isTauri()) throw new Error(tr('Ключи хранятся в связке ключей macOS — это работает только в приложении Zadum.'));
   const { invoke } = await import('@tauri-apps/api/core');
   await invoke('ai_set_key', { provider, key });
 }
@@ -144,9 +145,9 @@ export async function generateImage(prompt: string, size: '1024x1024' | '1536x10
     }
   }
   const response = await fetch('/__ai/openai/image', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt, size, model, quality }) });
-  if (!response.ok) throw new Error(`Не удалось сгенерировать изображение (${response.status})`);
+  if (!response.ok) throw new Error(tr('Не удалось сгенерировать изображение ({p0})', { p0: response.status }));
   const { b64_json } = (await response.json()) as { b64_json: string };
   const bytes = Uint8Array.from(atob(b64_json), (c) => c.charCodeAt(0));
   const { media } = await import('../storage/media');
-  return (await media()).importFile(new File([bytes], 'кадр.png', { type: 'image/png' }));
+  return (await media()).importFile(new File([bytes], tr('кадр.png'), { type: 'image/png' }));
 }

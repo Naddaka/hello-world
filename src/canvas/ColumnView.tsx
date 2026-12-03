@@ -4,17 +4,17 @@ import type { ColumnElement } from '../model/types';
 import { ElementView } from './ElementView';
 import { useDrag } from './dnd';
 import { IconChevronDown } from '../ui/icons';
-import { plural } from '../ui/plural';
+import { tr, trCount } from '../i18n';
 
 function TitleInput({ element }: { element: ColumnElement }) {
   const [value, setValue] = useState(element.title);
   const finish = (save: boolean) => {
-    if (save) actions.update(element.id, { title: value.trim() || 'Без названия' });
+    if (save) actions.update(element.id, { title: value.trim() || tr('Без названия') });
     actions.setEditing(null);
   };
   return (
     <>
-      <label className="sr-only" htmlFor={`col-${element.id}`}>Название колонки</label>
+      <label className="sr-only" htmlFor={`col-${element.id}`}>{tr("Название колонки")}</label>
       <input
         id={`col-${element.id}`}
         className="col-title-input"
@@ -40,14 +40,14 @@ export function ColumnView({ element, selected, editing }: { element: ColumnElem
   const indicator = useDrag((s) => (s.drop?.kind === 'column' && s.drop.id === element.id ? s.drop.index : null));
 
   return (
-    <section className={`column${selected ? ' selected' : ''}${indicator !== null ? ' drop' : ''}`} aria-label={`Колонка ${element.title}`} data-drop-column={element.id}>
+    <section className={`column${selected ? ' selected' : ''}${indicator !== null ? ' drop' : ''}`} aria-label={tr('Колонка {p0}', { p0: element.title })} data-drop-column={element.id}>
       <header className="col-head" onDoubleClick={(e) => { e.stopPropagation(); actions.setEditing(element.id); }}>
         {editing ? <TitleInput element={element} /> : <h3 className="col-title">{element.title}</h3>}
-        <span className="col-count">{items.length} {plural(items.length)}</span>
+        <span className="col-count">{items.length} {trCount(items.length, 'карточка|карточки|карточек')}</span>
         <button
           type="button"
           className="col-toggle"
-          aria-label={element.collapsed ? 'Развернуть колонку' : 'Свернуть колонку'}
+          aria-label={element.collapsed ? 'Развернуть колонку' : tr('Свернуть колонку')}
           aria-expanded={!element.collapsed}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={() => actions.update(element.id, { collapsed: !element.collapsed })}
@@ -64,7 +64,7 @@ export function ColumnView({ element, selected, editing }: { element: ColumnElem
             </Fragment>
           ))}
           {indicator !== null && indicator >= items.length && <div className="col-indicator" aria-hidden="true" />}
-          {items.length === 0 && indicator === null && <div className="col-empty">Перетащите сюда карточки</div>}
+          {items.length === 0 && indicator === null && <div className="col-empty">{tr("Перетащите сюда карточки")}</div>}
         </div>
       )}
     </section>

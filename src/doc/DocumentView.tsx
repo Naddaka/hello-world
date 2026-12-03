@@ -11,6 +11,7 @@ import { toMarkdown } from './markdown';
 import { fileName, printHtml, saveFile } from '../storage/files';
 import { IconScript } from '../ui/icons';
 import { TileTitle } from '../canvas/TileTitle';
+import { tr } from '../i18n';
 
 const staticExtensions = noteExtensions();
 const words = (doc: JSONContent) => (docText(doc).match(/\S+/g) ?? []).length;
@@ -18,7 +19,7 @@ const words = (doc: JSONContent) => (docText(doc).match(/\S+/g) ?? []).length;
 function wordsLabel(n: number) {
   const m10 = n % 10;
   const m100 = n % 100;
-  return `${n} ${m10 === 1 && m100 !== 11 ? 'слово' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'слова' : 'слов'}`;
+  return tr('{p0} {p1}', { p0: n, p1: m10 === 1 && m100 !== 11 ? 'слово' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'слова' : tr('слов') });
 }
 
 function htmlOf(doc: JSONContent) {
@@ -57,9 +58,9 @@ export const openDocument = (id: string) => useOpenDocument.setState({ id });
 
 /** Exports a document in one of the supported formats. */
 export async function exportDocument(element: DocumentElement, format: 'md' | 'txt' | 'doc' | 'pdf') {
-  const title = element.title || 'Документ';
+  const title = element.title || tr('Документ');
   if (format === 'md') return saveFile(fileName(title, 'md'), `# ${title}\n\n${toMarkdown(element.content)}`, 'text/markdown', { name: 'Markdown', extensions: ['md'] });
-  if (format === 'txt') return saveFile(fileName(title, 'txt'), `${title}\n\n${docText(element.content)}\n`, 'text/plain', { name: 'Текст', extensions: ['txt'] });
+  if (format === 'txt') return saveFile(fileName(title, 'txt'), `${title}\n\n${docText(element.content)}\n`, 'text/plain', { name: tr('Текст'), extensions: ['txt'] });
   const body = `<h1>${title.replace(/</g, '&lt;')}</h1>${htmlOf(element.content)}`;
   if (format === 'doc') {
     // Word and Pages open HTML saved with the Word namespaces as a regular document.
@@ -80,10 +81,10 @@ function DocumentEditor({ element }: { element: DocumentElement }) {
 
   const options = useMemo<UseEditorOptions>(
     () => ({
-      extensions: noteExtensions('Начните писать…'),
+      extensions: noteExtensions(tr('Начните писать…')),
       content: element.content,
       immediatelyRender: true,
-      editorProps: { attributes: { class: 'rt doc-rt', 'aria-label': 'Текст документа' } },
+      editorProps: { attributes: { class: 'rt doc-rt', 'aria-label': tr('Текст документа') } },
       onUpdate: ({ editor }) => {
         latest.current = { ...latest.current, content: editor.getJSON() };
         setCount(words(latest.current.content));
@@ -136,15 +137,15 @@ function DocumentEditor({ element }: { element: DocumentElement }) {
   }, [menu]);
 
   return (
-    <div className="doc-overlay" role="dialog" aria-label={`Документ ${title}`} onKeyDown={(e) => e.key !== 'Escape' && e.stopPropagation()}>
+    <div className="doc-overlay" role="dialog" aria-label={tr('Документ {p0}', { p0: title })} onKeyDown={(e) => e.key !== 'Escape' && e.stopPropagation()}>
       <header className="doc-head" data-tauri-drag-region>
-        <button type="button" className="link-btn" onClick={close}>← К доске</button>
+        <button type="button" className="link-btn" onClick={close}>{tr("← К доске")}</button>
         <span className="doc-count">{wordsLabel(count)}</span>
         <div style={{ position: 'relative' }}>
-          <button type="button" className="btn-accent" aria-expanded={menu} onClick={() => setMenu(!menu)}>Экспорт</button>
+          <button type="button" className="btn-accent" aria-expanded={menu} onClick={() => setMenu(!menu)}>{tr("Экспорт")}</button>
           {menu && (
             <div className="popover panel" style={{ left: 'auto', right: 0 }} role="menu">
-              {([['pdf', 'PDF (печать)'], ['doc', 'Word'], ['md', 'Markdown'], ['txt', 'Обычный текст']] as const).map(([f, label]) => (
+              {([['pdf', tr('PDF (печать)')], ['doc', 'Word'], ['md', 'Markdown'], ['txt', tr('Обычный текст')]] as const).map(([f, label]) => (
                 <button key={f} type="button" role="menuitem" className="menu-item" onClick={() => { setMenu(false); void exportDocument(current(), f); }}>{label}</button>
               ))}
             </div>
@@ -152,7 +153,7 @@ function DocumentEditor({ element }: { element: DocumentElement }) {
         </div>
       </header>
       <div className="doc-page">
-        <label className="sr-only" htmlFor="doc-title">Название документа</label>
+        <label className="sr-only" htmlFor="doc-title">{tr("Название документа")}</label>
         <input
           id="doc-title"
           className="doc-title"
@@ -188,7 +189,7 @@ export function DocumentOverlay() {
 
 /** Turns a long note into a document in place (same position, same content). */
 export function convertNoteToDocument(note: CardElement) {
-  const first = docText(note.content).split('\n')[0]?.slice(0, 60) || 'Документ';
+  const first = docText(note.content).split('\n')[0]?.slice(0, 60) || tr('Документ');
   const doc: DocumentElement = {
     id: note.id,
     type: 'DOCUMENT',
@@ -209,5 +210,5 @@ export function convertNoteToDocument(note: CardElement) {
 }
 
 export function newDocumentFields() {
-  return { type: 'DOCUMENT' as const, title: 'Новый документ', content: EMPTY_DOC, preview: false };
+  return { type: 'DOCUMENT' as const, title: tr('Новый документ'), content: EMPTY_DOC, preview: false };
 }

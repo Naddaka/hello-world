@@ -6,6 +6,7 @@ import { boardTint } from './colors';
 import { openMenu } from './ContextMenu';
 import { IconBoard, IconPin } from './icons';
 import { MAX_VISIBLE, isPinned, movePin, togglePin, unpin, usePins, visiblePins } from './pins';
+import { tr } from '../i18n';
 
 const MAC = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform);
 const shortcut = (n: number) => `${MAC ? '⌘' : 'Ctrl+'}${n}`;
@@ -68,8 +69,8 @@ export function PinBar() {
 
   const menuFor = (board: BoardElement, x: number, y: number) =>
     openMenu(x, y, [
-      { label: 'Открыть', run: () => open(board) },
-      { label: 'Открепить', hint: 'с панели', run: () => unpin(board.id) },
+      { label: tr('Открыть'), run: () => open(board) },
+      { label: tr('Открепить'), hint: tr('с панели'), run: () => unpin(board.id) },
     ]);
 
   /** Starts following the pointer; a short move is still a click. */
@@ -105,7 +106,7 @@ export function PinBar() {
 
   return (
     <>
-      <nav ref={nav} className="pins" aria-label="Закреплённые доски" data-tauri-drag-region>
+      <nav ref={nav} className="pins" aria-label={tr("Закреплённые доски")} data-tauri-drag-region>
         {shown.map((board, i) => {
           const tint = boardTint(board.color);
           const path = boardPath(elements, board.id).map((b) => b.title).join(' / ');
@@ -134,7 +135,7 @@ export function PinBar() {
               <span className="pin-icon" style={{ background: tint.bg, color: tint.fg }}>
                 {board.icon ? <BoardIcon icon={board.icon} size={12} /> : <IconBoard size={11} strokeWidth={2.4} />}
               </span>
-              <span className="pin-name">{board.title || 'Без названия'}</span>
+              <span className="pin-name">{board.title || tr('Без названия')}</span>
               {i < 9 && <span className="pin-key" aria-hidden="true">{number}</span>}
             </button>
           );
@@ -143,11 +144,11 @@ export function PinBar() {
           <button
             type="button"
             className="pin-more"
-            aria-label={`Ещё закреплённые: ${hidden.length}`}
-            title="Ещё закреплённые доски"
+            aria-label={tr('Ещё закреплённые: {p0}', { p0: hidden.length })}
+            title={tr("Ещё закреплённые доски")}
             onClick={(e) => {
               const r = e.currentTarget.getBoundingClientRect();
-              openMenu(r.left, r.bottom + 6, hidden.map((board) => ({ label: board.title || 'Без названия', run: () => open(board) })));
+              openMenu(r.left, r.bottom + 6, hidden.map((board) => ({ label: board.title || tr('Без названия'), run: () => open(board) })));
             }}
           >
             ⋯ {hidden.length}
@@ -159,8 +160,8 @@ export function PinBar() {
           type="button"
           className={`ibtn pin-toggle${currentPinned ? ' on' : ''}`}
           aria-pressed={currentPinned}
-          aria-label={currentPinned ? 'Открепить эту доску от панели' : 'Закрепить эту доску на панели'}
-          title={currentPinned ? 'Открепить эту доску от панели' : 'Закрепить эту доску на панели'}
+          aria-label={currentPinned ? 'Открепить эту доску от панели' : tr('Закрепить эту доску на панели')}
+          title={currentPinned ? 'Открепить эту доску от панели' : tr('Закрепить эту доску на панели')}
           onClick={() => togglePin(boardId)}
         >
           <IconPin size={16} />

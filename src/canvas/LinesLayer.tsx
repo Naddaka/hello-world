@@ -6,11 +6,12 @@ import { arrowHead, bendFor, lineGeometry, type Pt } from './lineGeometry';
 import { screenToCanvas, useSizeVersion } from './runtime';
 import { openMenu, type MenuEntry } from '../ui/ContextMenu';
 import { lineStroke } from '../ui/colors';
+import { tr } from '../i18n';
 
 export const LINE_STYLES: { key: LineStyle; label: string }[] = [
-  { key: 'solid', label: 'Сплошная' },
-  { key: 'dashed', label: 'Пунктир' },
-  { key: 'dotted', label: 'Точками' },
+  { key: 'solid', label: tr('Сплошная') },
+  { key: 'dashed', label: tr('Пунктир') },
+  { key: 'dotted', label: tr('Точками') },
 ];
 
 /** Dash pattern for a line style at a stroke width (dots are round caps on zero-length dashes). */
@@ -21,12 +22,12 @@ export function dashFor(style: LineStyle | undefined, width: number): string | u
 }
 
 export const LINE_COLORS: { key: LineColor; label: string }[] = [
-  { key: 'default', label: 'Серая' },
-  { key: 'blue', label: 'Синяя' },
-  { key: 'red', label: 'Красная' },
-  { key: 'green', label: 'Зелёная' },
-  { key: 'orange', label: 'Оранжевая' },
-  { key: 'purple', label: 'Фиолетовая' },
+  { key: 'default', label: tr('Серая') },
+  { key: 'blue', label: tr('Синяя') },
+  { key: 'red', label: tr('Красная') },
+  { key: 'green', label: tr('Зелёная') },
+  { key: 'orange', label: tr('Оранжевая') },
+  { key: 'purple', label: tr('Фиолетовая') },
 ];
 
 /** A line being drawn from a card's handle, before it is created. */
@@ -77,18 +78,18 @@ export function newLine(start: LineEnd, end: LineEnd): ElementFields<LineElement
 
 function lineMenu(line: LineElement): MenuEntry[] {
   return [
-    { label: line.label ? 'Изменить подпись' : 'Подпись', hint: 'двойной клик', run: () => actions.setEditing(line.id) },
-    { label: line.bend ? 'Сделать прямой' : 'Прямая', disabled: !line.bend, run: () => actions.update(line.id, { bend: 0 }) },
-    { label: line.arrowEnd ? 'Убрать стрелку в конце' : 'Стрелка в конце', run: () => actions.update(line.id, { arrowEnd: !line.arrowEnd }) },
-    { label: line.arrowStart ? 'Убрать стрелку в начале' : 'Стрелка в начале', run: () => actions.update(line.id, { arrowStart: !line.arrowStart }) },
+    { label: line.label ? 'Изменить подпись' : tr('Подпись'), hint: tr('двойной клик'), run: () => actions.setEditing(line.id) },
+    { label: line.bend ? 'Сделать прямой' : tr('Прямая'), disabled: !line.bend, run: () => actions.update(line.id, { bend: 0 }) },
+    { label: line.arrowEnd ? 'Убрать стрелку в конце' : tr('Стрелка в конце'), run: () => actions.update(line.id, { arrowEnd: !line.arrowEnd }) },
+    { label: line.arrowStart ? 'Убрать стрелку в начале' : tr('Стрелка в начале'), run: () => actions.update(line.id, { arrowStart: !line.arrowStart }) },
     'sep',
     ...LINE_COLORS.map((c) => ({ label: `${c.key === line.color ? '● ' : ''}${c.label}`, run: () => actions.update(line.id, { color: c.key }) })),
     'sep',
-    ...([1, 2, 3] as const).map((w) => ({ label: `${w === line.weight ? '● ' : ''}${['Тонкая', 'Средняя', 'Толстая'][w - 1]}`, run: () => actions.update(line.id, { weight: w }) })),
+    ...([1, 2, 3] as const).map((w) => ({ label: tr('{p0}{p1}', { p0: w === line.weight ? '● ' : '', p1: [tr('Тонкая'), tr('Средняя'), tr('Толстая')][w - 1] }), run: () => actions.update(line.id, { weight: w }) })),
     'sep',
     ...LINE_STYLES.map((s) => ({ label: `${s.key === (line.style ?? 'solid') ? '● ' : ''}${s.label}`, run: () => actions.update(line.id, { style: s.key }) })),
     'sep',
-    { label: 'Удалить', danger: true, run: () => actions.trash([line.id]) },
+    { label: tr('Удалить'), danger: true, run: () => actions.trash([line.id]) },
   ];
 }
 
@@ -101,7 +102,7 @@ function LabelInput({ line }: { line: LineElement }) {
   return (
     <input
       className="line-label-input"
-      aria-label="Подпись линии"
+      aria-label={tr("Подпись линии")}
       autoFocus
       value={value}
       onChange={(e) => setValue(e.target.value)}
@@ -193,7 +194,7 @@ function LineView({ line, elements, boardId, selected, editing }: { line: LineEl
           <circle cx={a.x} cy={a.y} r={6} className="line-handle" onPointerDown={(e) => drag(e, 'start')} />
           <circle cx={b.x} cy={b.y} r={6} className="line-handle" onPointerDown={(e) => drag(e, 'end')} />
           <circle cx={mid.x} cy={mid.y} r={5} className="line-handle mid" onPointerDown={(e) => drag(e, 'mid')} onDoubleClick={(e) => { e.stopPropagation(); actions.update(line.id, { bend: 0 }); }}>
-            <title>Потяните, чтобы изогнуть; двойной клик — прямая</title>
+            <title>{tr("Потяните, чтобы изогнуть; двойной клик — прямая")}</title>
           </circle>
         </>
       )}

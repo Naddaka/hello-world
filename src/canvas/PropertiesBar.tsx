@@ -11,6 +11,7 @@ import { IconBoard } from '../ui/icons';
 import { boardTint } from '../ui/colors';
 import { CustomColors } from '../ui/CustomColor';
 import { openLabelPicker } from '../ui/Labels';
+import { tr } from '../i18n';
 
 /**
  * A bar over the selection with the properties of what is selected: colour,
@@ -21,16 +22,16 @@ import { openLabelPicker } from '../ui/Labels';
 const BOARD_COLORS: BoardColor[] = ['blue', 'orange', 'green', 'purple', 'pink', 'yellow', 'gray'];
 const CARD_COLORS: CardColor[] = ['default', 'yellow', 'green', 'blue', 'purple', 'pink', 'orange', 'transparent'];
 const COLOR_NAMES: Record<string, string> = {
-  default: 'Обычный',
-  blue: 'Синий',
-  orange: 'Оранжевый',
-  green: 'Зелёный',
-  purple: 'Фиолетовый',
-  pink: 'Розовый',
-  yellow: 'Жёлтый',
-  gray: 'Серый',
-  red: 'Красный',
-  transparent: 'Без фона',
+  default: tr('Обычный'),
+  blue: tr('Синий'),
+  orange: tr('Оранжевый'),
+  green: tr('Зелёный'),
+  purple: tr('Фиолетовый'),
+  pink: tr('Розовый'),
+  yellow: tr('Жёлтый'),
+  gray: tr('Серый'),
+  red: tr('Красный'),
+  transparent: tr('Без фона'),
 };
 
 type Kind = 'LINE' | 'BOARD' | 'CARD';
@@ -100,16 +101,16 @@ export function PropertiesBar() {
     const all = <K extends keyof LineElement>(key: K, value: LineElement[K]) => lines.every((l) => (l[key] ?? (key === 'style' ? 'solid' : undefined)) === value);
     content = (
       <>
-        <span className="pb-group" role="group" aria-label="Цвет линии">
+        <span className="pb-group" role="group" aria-label={tr("Цвет линии")}>
           {LINE_COLORS.map((c) => (
             <button key={c.key} type="button" className={`pb-swatch${all('color', c.key) ? ' on' : ''}`} style={{ background: `var(--line-${c.key})` }} aria-label={c.label} aria-pressed={all('color', c.key)} title={c.label} onClick={() => set({ color: c.key })} />
           ))}
           <CustomColors value={shared} swatchClass="pb-swatch" onPreview={(color) => preview({ color })} onPick={(color) => set({ color })} />
         </span>
         <span className="pb-sep" />
-        <span className="pb-group" role="group" aria-label="Толщина">
+        <span className="pb-group" role="group" aria-label={tr("Толщина")}>
           {([1, 2, 3] as const).map((w) => (
-            <button key={w} type="button" className={`pb-btn${all('weight', w) ? ' on' : ''}`} aria-label={['Тонкая', 'Средняя', 'Толстая'][w - 1]} aria-pressed={all('weight', w)} title={['Тонкая', 'Средняя', 'Толстая'][w - 1]} onClick={() => set({ weight: w })}>
+            <button key={w} type="button" className={`pb-btn${all('weight', w) ? ' on' : ''}`} aria-label={[tr('Тонкая'), tr('Средняя'), tr('Толстая')][w - 1]} aria-pressed={all('weight', w)} title={[tr('Тонкая'), tr('Средняя'), tr('Толстая')][w - 1]} onClick={() => set({ weight: w })}>
               <svg width="22" height="14" aria-hidden="true">
                 <line x1="2" y1="7" x2="20" y2="7" stroke="currentColor" strokeWidth={[1.5, 2.5, 4][w - 1]} strokeLinecap="round" />
               </svg>
@@ -117,7 +118,7 @@ export function PropertiesBar() {
           ))}
         </span>
         <span className="pb-sep" />
-        <span className="pb-group" role="group" aria-label="Тип линии">
+        <span className="pb-group" role="group" aria-label={tr("Тип линии")}>
           {LINE_STYLES.map((s) => (
             <button key={s.key} type="button" className={`pb-btn${all('style', s.key as LineStyle) ? ' on' : ''}`} aria-label={s.label} aria-pressed={all('style', s.key as LineStyle)} title={s.label} onClick={() => set({ style: s.key })}>
               <svg width="26" height="14" aria-hidden="true">
@@ -127,14 +128,14 @@ export function PropertiesBar() {
           ))}
         </span>
         <span className="pb-sep" />
-        <span className="pb-group" role="group" aria-label="Стрелки">
-          <button type="button" className={`pb-btn${lines.every((l) => l.arrowStart) ? ' on' : ''}`} aria-label="Стрелка в начале" aria-pressed={lines.every((l) => l.arrowStart)} title="Стрелка в начале" onClick={() => set({ arrowStart: !first.arrowStart })}>
+        <span className="pb-group" role="group" aria-label={tr("Стрелки")}>
+          <button type="button" className={`pb-btn${lines.every((l) => l.arrowStart) ? ' on' : ''}`} aria-label={tr("Стрелка в начале")} aria-pressed={lines.every((l) => l.arrowStart)} title={tr("Стрелка в начале")} onClick={() => set({ arrowStart: !first.arrowStart })}>
             <svg width="22" height="14" aria-hidden="true">
               <line x1="6" y1="7" x2="20" y2="7" stroke="currentColor" strokeWidth={2} />
               <polygon points="2,7 8,3 8,11" fill="currentColor" />
             </svg>
           </button>
-          <button type="button" className={`pb-btn${lines.every((l) => l.arrowEnd) ? ' on' : ''}`} aria-label="Стрелка в конце" aria-pressed={lines.every((l) => l.arrowEnd)} title="Стрелка в конце" onClick={() => set({ arrowEnd: !first.arrowEnd })}>
+          <button type="button" className={`pb-btn${lines.every((l) => l.arrowEnd) ? ' on' : ''}`} aria-label={tr("Стрелка в конце")} aria-pressed={lines.every((l) => l.arrowEnd)} title={tr("Стрелка в конце")} onClick={() => set({ arrowEnd: !first.arrowEnd })}>
             <svg width="22" height="14" aria-hidden="true">
               <line x1="2" y1="7" x2="16" y2="7" stroke="currentColor" strokeWidth={2} />
               <polygon points="20,7 14,3 14,11" fill="currentColor" />
@@ -148,12 +149,12 @@ export function PropertiesBar() {
     const first = boards[0];
     content = (
       <>
-        <button ref={iconButton} type="button" className="pb-btn pb-icon" aria-label="Иконка доски" aria-expanded={!!picker} title="Иконка доски" onClick={() => setPicker(picker ? null : iconButton.current!.getBoundingClientRect())}>
+        <button ref={iconButton} type="button" className="pb-btn pb-icon" aria-label={tr("Иконка доски")} aria-expanded={!!picker} title={tr("Иконка доски")} onClick={() => setPicker(picker ? null : iconButton.current!.getBoundingClientRect())}>
           <span style={{ color: boardTint(first.color).fg, display: 'flex' }}>{first.icon ? <BoardIcon icon={first.icon} size={18} /> : <IconBoard size={18} />}</span>
-          Иконка
+          {tr("Иконка")}
         </button>
         <span className="pb-sep" />
-        <span className="pb-group" role="group" aria-label="Цвет доски">
+        <span className="pb-group" role="group" aria-label={tr("Цвет доски")}>
           {BOARD_COLORS.map((c) => (
             <button key={c} type="button" className={`pb-swatch${boards.every((b) => b.color === c) ? ' on' : ''}`} style={{ background: `var(--board-${c}-fg)` }} aria-label={COLOR_NAMES[c]} aria-pressed={boards.every((b) => b.color === c)} title={COLOR_NAMES[c]} onClick={() => set({ color: c })} />
           ))}
@@ -169,8 +170,8 @@ export function PropertiesBar() {
       <button
         type="button"
         className={`pb-btn pb-icon${labelled ? ' on' : ''}`}
-        aria-label="Метки"
-        title="Метки"
+        aria-label={tr("Метки")}
+        title={tr("Метки")}
         onClick={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
           openLabelPicker(r.left, r.bottom + 8, ids);
@@ -180,10 +181,10 @@ export function PropertiesBar() {
           <path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z" />
           <circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" />
         </svg>
-        Метки
+        {tr("Метки")}
       </button>
       <span className="pb-sep" />
-      <span className="pb-group" role="group" aria-label="Цвет заметки">
+      <span className="pb-group" role="group" aria-label={tr("Цвет заметки")}>
         {CARD_COLORS.map((c) => (
           <button
             key={c}
@@ -208,7 +209,7 @@ export function PropertiesBar() {
         ref={bar}
         className="props-bar panel"
         role="toolbar"
-        aria-label="Свойства"
+        aria-label={tr("Свойства")}
         style={pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden', left: 0, top: 0 }}
         onPointerDown={(e) => e.stopPropagation()}
         onDoubleClick={(e) => e.stopPropagation()}
